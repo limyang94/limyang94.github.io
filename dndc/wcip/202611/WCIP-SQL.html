@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WCIP 取数 SQL 说明</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --ink: #182235;
+    --ink-2: #4b5b73;
+    --ink-3: #7b8aa1;
+    --line: #e3e8f1;
+    --brand: #1f4e8c;
+    --brand-2: #2f6db5;
+    --brand-soft: #edf3fb;
+    --code-bg: #0f1a2b;
+    --code-ink: #dbe6f5;
+    --code-comment: #7fb69a;
+    --code-string: #e6c07b;
+    --code-keyword: #7fb3e8;
+    --warn-bg: #fff8e8;
+    --warn-line: #f0c36a;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  .hero {
+    background: linear-gradient(135deg, #16345f 0%, #1f4e8c 52%, #2f6db5 100%);
+    color: #fff;
+    padding: 46px 24px 40px;
+  }
+  .hero-inner { max-width: 1120px; margin: 0 auto; }
+  .eyebrow {
+    display: inline-block;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #bcd4f1;
+    border: 1px solid rgba(255,255,255,.28);
+    border-radius: 999px;
+    padding: 3px 12px;
+    margin-bottom: 14px;
+  }
+  .hero h1 { margin: 0 0 8px; font-size: 30px; letter-spacing: .5px; }
+  .hero .sub { margin: 0; color: #d5e3f5; font-size: 15px; }
+  .hero .meta { margin-top: 18px; font-size: 12.5px; color: #a9c3e2; }
+  .hero .meta span + span { margin-left: 16px; }
+
+  .toc {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(255,255,255,.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .toc-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .toc-inner::-webkit-scrollbar { display: none; }
+  .toc a {
+    flex: none;
+    color: var(--ink-2);
+    text-decoration: none;
+    font-size: 13px;
+    padding: 13px 12px;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+  }
+  .toc a:hover { color: var(--brand); border-bottom-color: var(--brand-2); }
+
+  main { max-width: 1120px; margin: 0 auto; padding: 28px 24px 70px; }
+  section { margin-bottom: 26px; scroll-margin-top: 64px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 26px 28px;
+    box-shadow: 0 1px 2px rgba(18, 38, 66, .04);
+  }
+  .section-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 6px; }
+  .num {
+    flex: none;
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-size: 13px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    margin-top: 3px;
+  }
+  h2 { margin: 0; font-size: 20px; letter-spacing: .3px; }
+  .desc { margin: 4px 0 18px; color: var(--ink-2); font-size: 14px; }
+  h3 { font-size: 15px; margin: 24px 0 10px; color: var(--ink); }
+  h3:first-of-type { margin-top: 8px; }
+  p { margin: 8px 0; }
+  .muted { color: var(--ink-3); font-size: 13px; }
+
+  .notice {
+    border: 1px solid var(--warn-line);
+    background: var(--warn-bg);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 13.5px;
+    color: #6b4d12;
+    margin: 16px 0 20px;
+  }
+  .notice strong { color: #513a0b; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    margin: 10px 0 4px;
+  }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: #f7f9fd; color: var(--ink-2); font-weight: 600; font-size: 12.5px; letter-spacing: .3px; }
+  tbody tr:last-child td { border-bottom: none; }
+  code.inline {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    background: #eef2f8;
+    color: #27466f;
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-size: 12.5px;
+  }
+
+  .code-card {
+    border: 1px solid #1d2d44;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 12px 0 22px;
+    background: var(--code-bg);
+  }
+  .code-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 12px 8px 14px;
+    background: #132238;
+    border-bottom: 1px solid #22344f;
+  }
+  .code-label { color: #93b4d8; font-size: 12px; letter-spacing: .4px; }
+  .copy-btn {
+    border: 1px solid #36506f;
+    background: #1b2f49;
+    color: #cfe0f3;
+    font-size: 12px;
+    border-radius: 6px;
+    padding: 3px 10px;
+    cursor: pointer;
+    transition: background .15s ease, border-color .15s ease;
+    font-family: inherit;
+  }
+  .copy-btn:hover { background: #24405f; border-color: #4b6b91; }
+  .copy-btn.done { background: #1f5c42; border-color: #2f7d5b; color: #d9f5e6; }
+  pre {
+    margin: 0;
+    padding: 16px 18px 18px;
+    overflow-x: auto;
+    color: var(--code-ink);
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 12.8px;
+    line-height: 1.7;
+    tab-size: 4;
+  }
+  pre code { font-family: inherit; white-space: pre; }
+  .tok-c { color: var(--code-comment); font-style: italic; }
+  .tok-s { color: var(--code-string); }
+  .tok-k { color: var(--code-keyword); font-weight: 600; }
+
+  .kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin: 12px 0 0; }
+  .kv div { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: #fbfcfe; font-size: 13px; }
+  .kv b { display: block; color: var(--ink-2); font-size: 12px; font-weight: 600; margin-bottom: 2px; }
+
+  footer {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 24px 46px;
+    color: var(--ink-3);
+    font-size: 12.5px;
+  }
+  footer .foot-line { border-top: 1px solid var(--line); padding-top: 16px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+  @media (max-width: 640px) {
+    .hero { padding: 34px 18px 30px; }
+    .hero h1 { font-size: 24px; }
+    main { padding: 20px 14px 56px; }
+    .card { padding: 20px 16px; }
+    .toc-inner { padding: 0 14px; }
+  }
+  @media print {
+    .toc, .copy-btn { display: none !important; }
+    body { background: #fff; }
+    .card { box-shadow: none; break-inside: avoid; }
+    .code-card { break-inside: avoid; }
+    .hero { background: #1f4e8c !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow">数据交接文档</div>
+    <h1>WCIP 取数 SQL 说明</h1>
+    <p class="sub">统计报表推送明细 / 点评明细的数据库取数逻辑</p>
+    <div class="meta">
+      <span>数据库：backend</span>
+      <span>引擎：MySQL</span>
+      <span>整理日期：2026-11-30</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="toc-inner">
+    <a href="#verify">0. 核对归属</a>
+    <a href="#mapping">表映射</a>
+    <a href="#nissan-push">1. 日产推送明细</a>
+    <a href="#nissan-comment">2. 日产点评明细</a>
+    <a href="#infiniti-push">3. 英菲推送明细</a>
+    <a href="#infiniti-comment">4. 英菲点评明细</a>
+    <a href="#answer-detail">5. 答案明细</a>
+    <a href="#notes">口径说明</a>
+  </div>
+</nav>
+
+<main>
+
+  <section id="verify">
+    <div class="card">
+      <div class="section-head">
+        <div class="num">0</div>
+        <h2>先核对任务与问卷归属</h2>
+      </div>
+      <p class="desc">任务 992 / 993 / 996 和问卷 358 / 359 / 364 的品牌、类型决定后续使用哪张推送表，建议先在生产库执行下面的核对 SQL。</p>
+
+      <div class="code-card">
+        <div class="code-head">
+          <span class="code-label">SQL 0 · 任务与问卷归属核对</span>
+          <button class="copy-btn" type="button">复制</button>
+        </div>
+        <pre><code>-- 核对任务所属品牌、类型、关联问卷
+SELECT
+    t.id            AS task_id,
+    t.name          AS task_name,
+    t.questionnaire_id,
+    t.brand,
+    t.genre,
+    t.type,
+    t.status,
+    q.title         AS questionnaire_title,
+    q.brand         AS questionnaire_brand,
+    q.genre         AS questionnaire_genre
+FROM questionnaire_push_tasks t
+LEFT JOIN questionnaires q ON q.id = t.questionnaire_id
+WHERE t.id IN (992, 993, 996);
+
+-- 核对问卷所属品牌、类型
+SELECT id, title, brand, genre, type
+FROM questionnaires
+WHERE id IN (358, 359, 364);</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="mapping">
+    <div class="card">
+      <div class="section-head">
+        <div class="num">A</div>
+        <h2>推送表映射规则</h2>
+      </div>
+      <p class="desc">依据 <code class="inline">questionnaire_push_tasks.brand</code> 与 <code class="inline">questionnaire_push_tasks.genre</code> 选择推送明细表。</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>brand</th>
+            <th>genre</th>
+            <th>业务类型</th>
+            <th>推送明细表</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1 / 2</td><td>1</td><td>销售问卷</td><td><code class="inline">push_sale_car</code></td></tr>
+          <tr><td>1 / 2</td><td>2</td><td>售后问卷</td><td><code class="inline">push_repair_car</code></td></tr>
+          <tr><td>1 / 2</td><td>3</td><td>保险问卷-新保续保</td><td><code class="inline">push_insure_car</code></td></tr>
+          <tr><td>1 / 2</td><td>4</td><td>保险问卷-理赔</td><td><code class="inline">push_insure_claim</code></td></tr>
+          <tr><td>1 / 2</td><td>5</td><td>潜客问卷</td><td><code class="inline">push_pre_sales</code></td></tr>
+          <tr><td>1 / 2</td><td>6</td><td>MI 市场调研</td><td><code class="inline">push_mi_research</code></td></tr>
+          <tr><td>1 / 2</td><td>10 ~ 20</td><td>随手评等</td><td><code class="inline">push_notify_jobs</code>（18 为 <code class="inline">push_offline_activity</code>）</td></tr>
+          <tr><td>4</td><td>1</td><td>英菲销售（SSI）</td><td><code class="inline">push_infiniti_sale_car</code></td></tr>
+          <tr><td>4</td><td>2</td><td>英菲售后（CSI）</td><td><code class="inline">push_infiniti_repair_car</code></td></tr>
+          <tr><td>任意</td><td>type = 3</td><td>固定名单导入</td><td><code class="inline">questionnaire_task_users</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="nissan-push">
+    <div class="card">
+      <div class="section-head">
+        <div class="num">1</div>
+        <h2>日产满意度推送明细</h2>
+      </div>
+      <p class="desc">任务 992、993。按报表名称，默认属于日产售后（brand=1、genre=2），使用 <code class="inline">push_repair_car</code>。若第 0 步核对结果不符，按表映射替换推送表。</p>
+
+      <h3>1.1 推送明细主表（一条推送数据一行）</h3>
+      <div class="code-card">
+        <div class="code-head">
+          <span class="code-label">SQL 1.1 · 日产推送明细</span>
+          <button class="copy-btn" type="button">复制</button>
+        </div>
+        <pre><code>SELECT
+    p.*,
+    t.name             AS task_name,
+    t.questionnaire_id,
+    q.title            AS questionnaire_title,
+    CASE p.channel_id
+        WHEN 1 THEN '微信'
+        WHEN 2 THEN '短信'
+        WHEN 3 THEN 'APP'
+        ELSE p.channel_id
+    END AS channel_name,
+    CASE p.push_status
+        WHEN 0 THEN '未推送'
+        WHEN 1 THEN '推送成功'
+        WHEN 2 THEN '推送失败'
+        WHEN 3 THEN '等待推送'
+        WHEN 4 THEN '重复数据放弃推送'
+        ELSE p.push_status
+    END AS push_status_name
+FROM push_repair_car p
+LEFT JOIN questionnaire_push_tasks t ON t.id = p.task_id
+LEFT JOIN questionnaires q ON q.id = t.questionnaire_id
+WHERE p.task_id IN (992, 993)
+ORDER BY p.task_id, p.id DESC;</code></pre>
+      </div>
+
+      <h3>1.2 推送尝试明细（一条推送数据可能对应多条推送渠道记录）</h3>
+      <div class="code-card">
+        <div class="code-head">
+          <span class="code-label">SQL 1.2 · 推送监听日志</span>
+          <button class="copy-btn" type="button">复制</button>
+        </div>
+        <pre><code>SELECT
+    p.id               AS push_id,
+    p.task_id,
+    p.vin,
+    p.one_id,
+    p.dlr_code,
+    p.push_status      AS current_push_status,
+    p.push_at          AS current_push_at,
+    l.push_channel,
+    l.push_status      AS log_push_status,
+    l.push_date,
+    l.push_remark
+FROM push_repair_car p
+JOIN questionnaire_push_listen_log l
+    ON l.business_id = p.id
+   AND l.business_type = 'App\\Models\\Admin\\Push\\PushRepairCar'
+   AND l.is_enable = 1
+WHERE p.task_id IN (992, 993)
+ORDER BY p.id DESC, l.id;</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="nissan-comment">
+    <div class="card">
+      <div class="section-head">
+        <div class="num">2</div>
+        <h2>日产点评明细</h2>
+      </div>
+      <p class="desc">问卷 358、359。按报表名称，默认属于日产售后（brand=1、genre=2），答卷通过 <code class="inline">answers.push_id</code> 关联 <code class="inline">push_repair_car.id</code>。</p>
+
+      <h3>2.1 全量点评（以答卷为主）</h3>
+      <div class="code-card">
+        <div class="code-head">
+          <span class="code-label">SQL 2.1 · 点评主表</span>
+          <button class="copy-btn" type="button">复制</button>
+        </div>
+        <pre><code>SELECT
+    a.id                AS answer_id,
+    a.questionnaire_id,
+    q.title             AS questionnaire_title,
+    a.push_id,
+    a.channel_id        AS answer_channel_id,
+    a.commit_source,
+    a.is_invalid,
+    a.created_at        AS comment_time,
+    p.*,
+    t.name              AS task_name
+FROM answers a
+JOIN push_repair_car p ON p.id = a.push_id
+LEFT JOIN questionnaire_push_tasks t ON t.id = p.task_id
+LEFT JOIN questionnaires q ON q.id = a.questionnaire_id
+WHERE a.questionnaire_id IN (358, 359)
+  AND a.deleted_at IS NULL
+ORDER BY a.id DESC;</code></pre>
+      </div>
+
+      <h3>2.2 风控点评明细（对应后台“点评明细”页面，含风控状态与显示状态）</h3>
+      <div class="code-card">
+        <div class="code-head">
+          <span class="code-label">SQL 2.2 · 风控点评明细</span>
+          <button class="copy-btn" type="button">复制</button>
+        </div>
+        <pre><code>SELECT
+    d.id                AS comment_id,
+    d.push_task_id,
+    d.answers_id,
+    d.dealer_code       AS comment_dealer_code,
+    d.risk_result,
+    CASE d.risk_result
+        WHEN 0 THEN '待审'
+        WHEN 1 THEN '机审通过'
+        WHEN 2 THEN '机审驳回'
+        WHEN 3 THEN '无须审核'
+        ELSE d.risk_result
+    END AS risk_result_name,
+    d.is_show,
+    CASE d.is_show WHEN 1 THEN '是' ELSE '否' END AS is_show_name,
+    d.created_date,
+    d.modified_date,
+    a.questionnaire_id,
+    a.push_id,
+    a.created_at        AS comment_time,
+    p.vin,
+    p.repair_tel,
+    p.one_id,
+    p.balance_date,
+    p.dlr_code,
+    p.dlr_short_name
+FROM dealer_comment_manage d
+JOIN answers a ON a.id = d.answers_id
+LEFT JOIN push_repair_car p ON p.id = d.business_id
+WHERE a.questionnaire_id IN (358, 359)
+  AND a.deleted_at IS NULL
+  AND d.is_enable = 1
+ORDER BY d.id DESC;</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="infiniti-push">
+    <div class="card">
+      <div class="section-head">
+        <div class="num">3</div>
+        <h2>英菲尼迪推送明细</h2>
+      </div>
+      <p class="desc">任务 996。先按第 0 步确认 <code class="inline">genre</code>：售后用 <code class="inline">push_infiniti_repair_car</code>，销售用 <code class="inline">push_infiniti_sale_car</code>；若为固定名单（type=3），使用 <code class="inline">questionnaire_task_users</code>。</p>
+
+      <h3>3.1 售后 / CSI（genre = 2）</h3>
+      <div class="code-card">
+        <div class="code-head">
+          <span class="code-label">SQL 3.1 · 英菲售后推送明细</span>
+          <button class="copy-btn" type="button">复制</button>
+        </div>
+        <pre><code>SELECT
+    p.*,
+    t.name             AS task_name,
+    t.questionnaire_id,
+    CASE p.channel_id
+        WHEN 1 THEN '微信'
+        WHEN 2 THEN '短信'
+        WHEN 3 THEN 'APP'
+        ELSE p.channel_id
+    END AS channel_name,
+    CASE p.push_status
+        WHEN 0 THEN '未推送'
+        WHEN 1 THEN '推送成功'
+        WHEN 2 THEN '推送失败'
+        WHEN 3 THEN '等待推送'
+        WHEN 4 THEN '重复数据放弃推送'
+        ELSE p.push_status
+    END AS push_status_name
+FROM push_infiniti_repair_car p
+LEFT JOIN questionnaire_push_tasks t ON t.id = p.task_id
+WHERE p.task_id = 996
+ORDER BY p.id DESC;</code></pre>
+      </div>
+
+      <h3>3.2 销售 / SSI（genre = 1）</h3>
+      <div class="code-card">
+        <div class="code-head">
+          <span class="code-label">SQL 3.2 · 英菲销售推送明细</span>
+          <button class="copy-btn" type="button">复制</button>
+        </div>
+        <pre><code>SELECT
+    p.*,
+    t.name             AS task_name,
+    t.questionnaire_id,
+    CASE p.channel_id
+        WHEN 1 THEN '微信'
+        WHEN 2 THEN '短信'
+        WHEN 3 THEN 'APP'
+        ELSE p.channel_id
+    END AS channel_name,
+    CASE p.push_status
+        WHEN 0 THEN '未推送'
+        WHEN 1 THEN '推送成功'
+        WHEN 2 THEN '推送失败'
+        WHEN 3 THEN '等待推送'
+        WHEN 4 THEN '重复数据放弃推送'
+        ELSE p.push_status
+    END AS push_status_name
+FROM push_infiniti_sale_car p
+LEFT JOIN questionnaire_push_tasks t ON t.id = p.task_id
+WHERE p.task_id = 996
+ORDER BY p.id DESC;</code></pre>
+      </div>
+
+      <h3>3.3 固定名单（type = 3）</h3>
+      <div class="code-card">
+        <div class="code-head">
+          <span class="code-label">SQL 3.3 · 固定名单推送明细</span>
+          <button class="copy-btn" type="button">复制</button>
+        </div>
+        <pre><code>SELECT *
+FROM questionnaire_task_users
+WHERE task_id = 996
+ORDER BY id DESC;</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="infiniti-comment">
+    <div class="card">
+      <div class="section-head">
+        <div class="num">4</div>
+        <h2>英菲尼迪点评明细</h2>
+      </div>
+      <p class="desc">问卷 364。答卷通过 <code class="inline">answers.push_id</code> 关联英菲推送表；售后使用 4.1，销售把 JOIN 表替换为 <code class="inline">push_infiniti_sale_car</code>。</p>
+
+      <h3>4.1 售后 / CSI</h3>
+      <div class="code-card">
+        <div class="code-head">
+          <span class="code-label">SQL 4.1 · 英菲点评主表</span>
+          <button class="copy-btn" type="button">复制</button>
+        </div>
+        <pre><code>SELECT
+    a.id                AS answer_id,
+    a.questionnaire_id,
+    q.title             AS questionnaire_title,
+    a.push_id,
+    a.channel_id        AS answer_channel_id,
+    a.commit_source,
+    a.is_invalid,
+    a.created_at        AS comment_time,
+    p.*,
+    t.name              AS task_name
+FROM answers a
+JOIN push_infiniti_repair_car p ON p.id = a.push_id
+LEFT JOIN questionnaire_push_tasks t ON t.id = p.task_id
+LEFT JOIN questionnaires q ON q.id = a.questionnaire_id
+WHERE a.questionnaire_id = 364
+  AND a.deleted_at IS NULL
+ORDER BY a.id DESC;</code></pre>
+      </div>
+
+      <h3>4.2 销售 / SSI</h3>
+      <div class="code-card">
+        <div class="code-head">
+          <span class="code-label">SQL 4.2 · 英菲销售点评主表</span>
+          <button class="copy-btn" type="button">复制</button>
+        </div>
+        <pre><code>SELECT
+    a.id                AS answer_id,
+    a.questionnaire_id,
+    q.title             AS questionnaire_title,
+    a.push_id,
+    a.channel_id        AS answer_channel_id,
+    a.commit_source,
+    a.is_invalid,
+    a.created_at        AS comment_time,
+    p.*,
+    t.name              AS task_name
+FROM answers a
+JOIN push_infiniti_sale_car p ON p.id = a.push_id
+LEFT JOIN questionnaire_push_tasks t ON t.id = p.task_id
+LEFT JOIN questionnaires q ON q.id = a.questionnaire_id
+WHERE a.questionnaire_id = 364
+  AND a.deleted_at IS NULL
+ORDER BY a.id DESC;</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="answer-detail">
+    <div class="card">
+      <div class="section-head">
+        <div class="num">5</div>
+        <h2>点评答案明细</h2>
+      </div>
+      <p class="desc">一条问题答案一行，使用 <code class="inline">answer_id</code> 与点评主表关联。下方示例为问卷 358、359；问卷 364 时将条件改为 <code class="inline">= 364</code>。</p>
+
+      <h3>5.1 普通题答案</h3>
+      <div class="code-card">
+        <div class="code-head">
+          <span class="code-label">SQL 5.1 · 问题答案明细</span>
+          <button class="copy-btn" type="button">复制</button>
+        </div>
+        <pre><code>SELECT
+    a.id                AS answer_id,
+    a.questionnaire_id,
+    a.push_id,
+    a.created_at        AS comment_time,
+    qa.question_id,
+    qq.title            AS question_title,
+    qa.question_title,
+    qa.answer,
+    qa.select_id,
+    qs.select_value,
+    qa.attach_item
+FROM answers a
+JOIN question_answers qa
+    ON qa.answers_id = a.id
+   AND qa.deleted_at IS NULL
+LEFT JOIN questionnaires_questions qq ON qq.id = qa.question_id
+LEFT JOIN questionnaires_selects qs ON qs.id = qa.select_id
+WHERE a.questionnaire_id IN (358, 359)
+  AND a.deleted_at IS NULL
+ORDER BY a.id DESC, qa.question_id;</code></pre>
+      </div>
+
+      <h3>5.2 矩阵题答案</h3>
+      <div class="code-card">
+        <div class="code-head">
+          <span class="code-label">SQL 5.2 · 矩阵题答案明细</span>
+          <button class="copy-btn" type="button">复制</button>
+        </div>
+        <pre><code>SELECT
+    cta.answers_id,
+    cta.question_id,
+    cta.select_id,
+    qs.select_value      AS row_value,
+    cta.column_id,
+    qct.title_value      AS column_value
+FROM column_title_answer cta
+LEFT JOIN questionnaires_selects qs ON qs.id = cta.select_id
+LEFT JOIN questionnaires_column_title qct ON qct.id = cta.column_id
+WHERE cta.answers_id IN (
+    SELECT id
+    FROM answers
+    WHERE questionnaire_id IN (358, 359)
+      AND deleted_at IS NULL
+)
+AND cta.deleted_at IS NULL
+ORDER BY cta.answers_id, cta.question_id;</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="notes">
+    <div class="card">
+      <div class="section-head">
+        <div class="num">B</div>
+        <h2>口径与注意事项</h2>
+      </div>
+
+      <div class="kv">
+        <div><b>推送状态</b>0 未推送、1 推送成功、2 推送失败、3 等待推送、4 重复数据放弃推送</div>
+        <div><b>推送渠道</b>1 微信、2 短信、3 APP</div>
+        <div><b>点评时间</b>取 <code class="inline">answers.created_at</code></div>
+        <div><b>答卷有效性</b>查询需过滤 <code class="inline">answers.deleted_at IS NULL</code></div>
+        <div><b>风控点评</b><code class="inline">dealer_comment_manage.is_enable = 1</code></div>
+        <div><b>任务软删除</b><code class="inline">questionnaire_push_tasks.deleted_at IS NULL</code>（按需追加）</div>
+      </div>
+
+      <div class="notice">
+        <strong>说明：</strong>任务与问卷 ID 以生产库为准；本页 SQL 中的推送表是按报表名称给出的默认选择，执行前请先用第 0 节 SQL 核对 <code class="inline">brand</code>、<code class="inline">genre</code>、<code class="inline">type</code>，不一致时按“推送表映射规则”替换。SQL 直接返回原始数据（含手机号等字段），下游使用时请按安全规范脱敏。
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="foot-line">
+    <span>WCIP 取数 SQL 说明 · 内部数据交接文档</span>
+    <span>整理日期 2026-11-30</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  const KEYWORDS = [
+    'SELECT', 'FROM', 'LEFT', 'RIGHT', 'INNER', 'JOIN', 'ON', 'WHERE', 'AND', 'OR',
+    'IN', 'NOT', 'NULL', 'IS', 'CASE', 'WHEN', 'THEN', 'ELSE', 'END', 'AS',
+    'ORDER', 'BY', 'DESC', 'ASC', 'LIMIT', 'GROUP', 'HAVING', 'DISTINCT',
+    'COUNT', 'LIKE', 'EXISTS', 'UNION', 'ALL'
+  ];
+  const tokenRe = new RegExp(
+    "(--[^\\n]*)|('(?:[^'\\\\]|\\\\.)*')|\\b(" + KEYWORDS.join('|') + ")\\b",
+    'g'
+  );
+
+  function escapeHtml(str) {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  function highlight(sql) {
+    return escapeHtml(sql).replace(tokenRe, function (match, comment, string, keyword) {
+      if (comment) return '<span class="tok-c">' + comment + '</span>';
+      if (string) return '<span class="tok-s">' + string + '</span>';
+      return '<span class="tok-k">' + keyword + '</span>';
+    });
+  }
+
+  document.querySelectorAll('.code-card').forEach(function (card) {
+    const code = card.querySelector('pre code');
+    if (!code) return;
+    const raw = code.textContent;
+    card.dataset.raw = raw;
+    code.innerHTML = highlight(raw);
+
+    const btn = card.querySelector('.copy-btn');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      const text = card.dataset.raw || '';
+      const done = function () {
+        btn.textContent = '已复制';
+        btn.classList.add('done');
+        window.setTimeout(function () {
+          btn.textContent = '复制';
+          btn.classList.remove('done');
+        }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { fallback(text, done); });
+      } else {
+        fallback(text, done);
+      }
+    });
+  });
+
+  function fallback(text, done) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+})();
+</script>
+</body>
+</html>

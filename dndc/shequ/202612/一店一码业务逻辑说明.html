@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一店一码 · 业务逻辑说明（产品版）</title>
+<style>
+  :root{
+    --ink:#16202f;
+    --ink2:#3a4658;
+    --muted:#6b7788;
+    --line:#e3e8f0;
+    --line2:#eef2f7;
+    --bg:#f4f6fa;
+    --card:#ffffff;
+    --navy:#172a46;
+    --navy2:#1f3b60;
+    --red:#c8102e;
+    --blue:#2f6fed;
+    --blue-bg:#eef3ff;
+    --green:#0f9d6e;
+    --green-bg:#eaf8f2;
+    --amber:#c97908;
+    --amber-bg:#fdf5e8;
+    --purple:#6a5acd;
+    --purple-bg:#f1efff;
+    --cyan:#0e8ea8;
+    --cyan-bg:#e9f7fa;
+    --shadow:0 1px 2px rgba(16,24,40,.04), 0 10px 28px rgba(16,24,40,.06);
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Arial,sans-serif;
+    font-size:14px;
+    line-height:1.72;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--blue);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 22px;}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative;
+    overflow:hidden;
+    background:
+      radial-gradient(900px 380px at 82% -10%, rgba(200,16,46,.30), transparent 60%),
+      radial-gradient(700px 340px at 8% 110%, rgba(47,111,237,.26), transparent 62%),
+      linear-gradient(135deg,#12233c 0%, #172a46 48%, #1b3354 100%);
+    color:#fff;
+    padding:54px 0 46px;
+  }
+  .hero::after{
+    content:"";
+    position:absolute;inset:0;
+    background-image:linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+                     linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size:44px 44px;
+    pointer-events:none;
+  }
+  .hero .wrap{position:relative;z-index:1;}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:12px;letter-spacing:.16em;text-transform:uppercase;
+    color:#b9caea;font-weight:600;
+  }
+  .eyebrow::before{content:"";width:24px;height:2px;background:var(--red);display:inline-block;}
+  .hero h1{
+    font-size:40px;line-height:1.2;margin:14px 0 10px;font-weight:700;letter-spacing:.02em;
+  }
+  .hero .lead{
+    font-size:16px;color:#cfdbee;max-width:820px;margin:0 0 22px;
+  }
+  .hero .meta{
+    display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;
+  }
+  .meta-pill{
+    border:1px solid rgba(255,255,255,.22);
+    background:rgba(255,255,255,.07);
+    border-radius:999px;padding:5px 12px;font-size:12px;color:#dce6f5;
+  }
+  .hero-stats{
+    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:8px;
+  }
+  .stat{
+    background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:12px;padding:12px 14px;
+    backdrop-filter:blur(3px);
+  }
+  .stat b{display:block;font-size:20px;line-height:1.2;color:#fff;}
+  .stat span{font-size:12px;color:#aebdd6;}
+
+  /* ---------- TOC ---------- */
+  .toc{
+    position:sticky;top:0;z-index:20;
+    background:rgba(255,255,255,.92);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .toc .wrap{
+    display:flex;flex-wrap:wrap;gap:4px 5px;overflow:visible;
+    padding-top:9px;padding-bottom:9px;
+  }
+  .toc a{
+    flex:none;
+    font-size:12px;line-height:1.5;color:var(--ink2);
+    padding:5px 9px;border-radius:999px;
+    border:1px solid transparent;white-space:nowrap;
+  }
+  .toc a:hover{background:#eef2f9;text-decoration:none;}
+  .toc a strong{color:var(--red);font-weight:700;margin-right:5px;font-size:11.5px;}
+
+  /* ---------- Sections ---------- */
+  main{padding:34px 0 10px;}
+  section{margin:0 0 40px;scroll-margin-top:64px;}
+  .sec-head{margin-bottom:16px;}
+  .sec-kicker{
+    display:flex;align-items:center;gap:10px;
+    font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--red);
+    text-transform:uppercase;margin-bottom:6px;
+  }
+  .sec-kicker span{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:26px;height:26px;border-radius:8px;background:var(--red);color:#fff;
+    font-size:12px;letter-spacing:0;
+  }
+  h2{font-size:24px;line-height:1.35;margin:0 0 6px;letter-spacing:.01em;}
+  .sec-desc{color:var(--muted);font-size:14px;margin:0;max-width:900px;}
+
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:22px 24px;
+  }
+  .card + .card{margin-top:14px;}
+  .card h3{
+    font-size:16px;margin:0 0 12px;display:flex;align-items:center;gap:9px;
+  }
+  .card h3 .bar{width:4px;height:16px;border-radius:2px;background:var(--blue);display:inline-block;}
+  .card h3.red .bar{background:var(--red);}
+  .card h3.green .bar{background:var(--green);}
+  .card h3.amber .bar{background:var(--amber);}
+  .card h3.purple .bar{background:var(--purple);}
+  .grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}
+  .grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
+  .grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;}
+  .two-col > *,
+  .grid-2 > *,
+  .grid-3 > *,
+  .grid-4 > *,
+  .kpi-row > *,
+  .erd > *{min-width:0;}
+
+  .note,.warn,.risk,.ok{
+    border-radius:10px;padding:12px 15px;font-size:13px;line-height:1.7;
+    border:1px solid transparent;margin:12px 0;
+  }
+  .note{background:var(--blue-bg);border-color:#d6e2ff;color:#23427f;}
+  .warn{background:var(--amber-bg);border-color:#f6e3c4;color:#7a4d05;}
+  .risk{background:#fdeef0;border-color:#f7d3d9;color:#8a1f2f;}
+  .ok{background:var(--green-bg);border-color:#cfeee1;color:#0a6b4b;}
+  .note b,.warn b,.risk b,.ok b{font-weight:700;}
+
+  /* ---------- Chain ---------- */
+  .chain{
+    display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;
+    border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;
+  }
+  .chain-step{
+    position:relative;padding:16px 14px 16px 18px;border-right:1px solid var(--line2);
+    min-height:92px;
+  }
+  .chain-step:last-child{border-right:0;}
+  .chain-step .no{
+    font-size:11px;font-weight:700;color:var(--red);letter-spacing:.08em;
+  }
+  .chain-step b{display:block;font-size:14px;margin:4px 0 3px;}
+  .chain-step span{font-size:12px;color:var(--muted);line-height:1.55;display:block;}
+  .chain-step::after{
+    content:"";position:absolute;right:-1px;top:50%;transform:translateY(-50%) rotate(45deg);
+    width:8px;height:8px;border-top:1px solid var(--line);border-right:1px solid var(--line);
+    background:#fff;z-index:2;
+  }
+  .chain-step:last-child::after{display:none;}
+
+  /* ---------- Actor cards ---------- */
+  .actor{
+    border:1px solid var(--line);border-radius:12px;padding:16px 16px 14px;background:#fff;
+    position:relative;
+  }
+  .actor::before{
+    content:"";position:absolute;left:16px;top:0;width:38px;height:3px;border-radius:0 0 3px 3px;
+    background:var(--blue);
+  }
+  .actor.ext::before{background:var(--purple);}
+  .actor.op::before{background:var(--amber);}
+  .actor .kind{
+    font-size:10.5px;letter-spacing:.08em;font-weight:700;color:var(--muted);
+    text-transform:uppercase;display:block;margin-bottom:6px;
+  }
+  .actor b{font-size:14.5px;display:block;margin-bottom:4px;}
+  .actor p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.65;}
+
+  /* ---------- Swimlane ---------- */
+  .swim{
+    border:1px solid var(--line);border-radius:12px;background:#fff;overflow:auto;
+  }
+  .swim-inner{min-width:1080px;}
+  .swim-head,.swim-row{display:grid;grid-template-columns:132px 1fr;}
+  .swim-head{background:#f7f9fc;border-bottom:1px solid var(--line);}
+  .swim-lane{
+    padding:14px 12px;font-size:12.5px;font-weight:700;color:var(--ink2);
+    background:#fafbfd;border-right:1px solid var(--line);
+    display:flex;align-items:flex-start;gap:7px;
+  }
+  .swim-lane i{width:8px;height:8px;border-radius:50%;background:var(--blue);margin-top:6px;flex:none;}
+  .swim-lane.collect i{background:var(--green);}
+  .swim-lane.ai i{background:var(--purple);}
+  .swim-lane.admin i{background:var(--amber);}
+  .swim-track{
+    display:grid;grid-template-columns:repeat(9,minmax(0,1fr));
+    gap:7px;padding:10px 12px 12px;
+  }
+  .swim-row{border-top:1px solid var(--line2);}
+  .swim-head .swim-track{padding-top:12px;padding-bottom:10px;}
+  .swim-head-cell{
+    font-size:11.5px;color:var(--muted);font-weight:700;text-align:center;line-height:1.4;
+    display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:flex-end;
+  }
+  .swim-head-cell em{
+    font-style:normal;font-size:10px;font-weight:600;color:#9aa6b8;
+  }
+  .swim-node{
+    border:1px solid var(--line);border-radius:9px;padding:9px 10px;
+    font-size:12px;line-height:1.55;background:#fff;color:var(--ink2);
+    align-self:start;
+  }
+  .swim-node b{display:block;font-size:12.5px;color:var(--ink);margin-bottom:2px;}
+  .swim-node small{display:block;font-size:11px;color:var(--muted);line-height:1.5;margin-top:2px;}
+  .swim-node.user{background:var(--blue-bg);border-color:#d6e2ff;}
+  .swim-node.backend{background:#f5f7fb;border-color:#dde4ef;}
+  .swim-node.collect{background:var(--green-bg);border-color:#cfeee1;}
+  .swim-node.ai{background:var(--purple-bg);border-color:#dfdafd;}
+  .swim-node.admin{background:var(--amber-bg);border-color:#f6e3c4;}
+  .swim-node.ghost{background:#fbfcfe;border-style:dashed;color:var(--muted);}
+
+  .handoff{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px;
+  }
+  .handoff div{
+    background:#fbfcfe;border:1px solid var(--line2);border-radius:9px;
+    padding:9px 12px;font-size:12px;color:var(--ink2);
+  }
+  .handoff b{color:var(--ink);}
+
+  /* ---------- Tables ---------- */
+  table{width:100%;border-collapse:collapse;font-size:12.8px;}
+  th,td{border-bottom:1px solid var(--line2);padding:9px 10px;text-align:left;vertical-align:top;}
+  th{background:#f7f9fc;color:var(--ink2);font-weight:700;font-size:12px;white-space:nowrap;}
+  tr:last-child td{border-bottom:0;}
+  td code, p code, li code, .inline-code{
+    background:#f2f5fa;border:1px solid #e5ebf4;border-radius:5px;
+    padding:1px 6px;font-family:"SFMono-Regular",Consolas,Monaco,monospace;
+    font-size:12px;color:#b3283d;white-space:nowrap;
+  }
+  .table-wrap{border:1px solid var(--line);border-radius:11px;overflow:auto;background:#fff;}
+  .table-wrap table{min-width:640px;}
+  .table-wrap th{position:sticky;top:0;}
+
+  /* ---------- Flow tree ---------- */
+  .tree{padding:6px 0 0;}
+  .tree-root{
+    display:inline-block;background:var(--navy);color:#fff;border-radius:9px;
+    padding:9px 16px;font-size:13px;font-weight:700;
+  }
+  .tree-branches{
+    margin:0 0 0 18px;padding:0 0 0 22px;border-left:2px dashed #cfd8e6;
+  }
+  .branch{position:relative;padding:14px 0 0 0;}
+  .branch::before{
+    content:"";position:absolute;left:-22px;top:34px;width:18px;height:2px;
+    background:#cfd8e6;
+  }
+  .branch-label{
+    display:inline-block;font-size:11.5px;font-weight:700;color:var(--muted);
+    background:#f4f6fa;border:1px solid var(--line);border-radius:999px;
+    padding:3px 10px;margin-bottom:7px;
+  }
+  .tree-node{
+    display:inline-block;background:#fff;border:1px solid var(--line);
+    border-radius:9px;padding:9px 14px;font-size:12.8px;color:var(--ink2);
+    box-shadow:0 1px 2px rgba(16,24,40,.03);
+  }
+  .tree-node.ok{background:var(--green-bg);border-color:#cfeee1;color:#0a6b4b;}
+  .tree-node.warn{background:var(--amber-bg);border-color:#f6e3c4;color:#7a4d05;}
+  .tree-split{
+    margin:12px 0 0 2px;padding:0 0 0 22px;border-left:2px dashed #cfd8e6;
+  }
+  .tree-split .branch::before{left:-22px;}
+  .tree-split .branch{padding-top:12px;}
+
+  /* ---------- Timer / timeline ---------- */
+  .timeline{position:relative;padding-left:26px;}
+  .timeline::before{
+    content:"";position:absolute;left:9px;top:6px;bottom:6px;width:2px;
+    background:linear-gradient(#dfe6f1,#eef2f7);
+  }
+  .tl-item{position:relative;padding:0 0 18px 0;}
+  .tl-item:last-child{padding-bottom:0;}
+  .tl-item::before{
+    content:"";position:absolute;left:-22px;top:5px;width:10px;height:10px;border-radius:50%;
+    background:#fff;border:2px solid var(--blue);
+  }
+  .tl-item.red::before{border-color:var(--red);}
+  .tl-item.green::before{border-color:var(--green);}
+  .tl-item.purple::before{border-color:var(--purple);}
+  .tl-time{
+    display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;
+    color:var(--red);background:#fdeef0;border-radius:999px;padding:2px 9px;margin-bottom:5px;
+  }
+  .tl-item b{display:block;font-size:13.5px;margin-bottom:3px;}
+  .tl-item p{margin:0;font-size:12.6px;color:var(--muted);line-height:1.65;}
+
+  /* ---------- State machines ---------- */
+  .state-row{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:6px 0 2px;}
+  .st{
+    display:inline-flex;align-items:center;gap:7px;border-radius:9px;
+    border:1px solid var(--line);background:#fff;padding:7px 11px;font-size:12.5px;
+  }
+  .st b{
+    display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;
+    border-radius:6px;background:#eef2f8;color:var(--ink2);font-size:11.5px;
+  }
+  .st.blue b{background:var(--blue-bg);color:var(--blue);}
+  .st.green b{background:var(--green-bg);color:var(--green);}
+  .st.amber b{background:var(--amber-bg);color:var(--amber);}
+  .st.red b{background:#fdeef0;color:var(--red);}
+  .st.gray b{background:#f1f3f7;color:#7b879a;}
+  .arrow{color:#aeb9ca;font-weight:700;font-size:14px;}
+  .st-note{font-size:12px;color:var(--muted);margin:8px 0 0;}
+
+  /* ---------- Sequence ---------- */
+  .seq{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;}
+  .seq-row{
+    display:grid;grid-template-columns:56px 190px 1fr 190px;
+    align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line2);
+    font-size:12.6px;
+  }
+  .seq-row:last-child{border-bottom:0;}
+  .seq-no{
+    width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;
+  }
+  .seq-from,.seq-to{
+    border-radius:8px;padding:6px 9px;font-size:12px;font-weight:700;text-align:center;
+    background:#f4f6fa;color:var(--ink2);border:1px solid var(--line);
+  }
+  .seq-from.community,.seq-to.community{background:var(--blue-bg);border-color:#d6e2ff;color:#23427f;}
+  .seq-from.ai,.seq-to.ai{background:var(--purple-bg);border-color:#dfdafd;color:#443a9c;}
+  .seq-from.db,.seq-to.db{background:#f5f7fb;border-color:#dde4ef;color:#33415a;}
+  .seq-action{font-size:12.2px;color:var(--ink2);line-height:1.5;}
+  .seq-action b{color:var(--ink);}
+
+  /* ---------- ERD ---------- */
+  .erd{
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start;
+  }
+  .entity{
+    border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden;
+  }
+  .entity .head{
+    padding:8px 11px;font-size:12px;font-weight:700;color:#fff;background:var(--navy2);
+    display:flex;justify-content:space-between;gap:6px;align-items:center;
+  }
+  .entity.core .head{background:var(--red);}
+  .entity.score .head{background:var(--purple);}
+  .entity.log .head{background:var(--cyan);}
+  .entity .head em{font-style:normal;font-size:10px;font-weight:600;opacity:.75;}
+  .entity ul{margin:0;padding:8px 11px;list-style:none;}
+  .entity li{
+    font-size:11.5px;color:var(--muted);line-height:1.7;
+    border-bottom:1px dashed var(--line2);padding:2px 0;
+  }
+  .entity li:last-child{border-bottom:0;}
+  .entity li b{color:var(--ink2);font-weight:600;}
+  .rel{
+    display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);
+    padding:5px 0;
+  }
+  .rel .line{flex:1;height:1px;background:var(--line);position:relative;}
+  .rel .line::after{
+    content:"";position:absolute;right:0;top:-3px;border-left:6px solid var(--line);
+    border-top:4px solid transparent;border-bottom:4px solid transparent;
+  }
+  .rel b{color:var(--ink2);font-weight:700;white-space:nowrap;}
+
+  /* ---------- Misc ---------- */
+  .kpi-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;}
+  .kpi{
+    border:1px solid var(--line);border-radius:11px;background:#fff;padding:14px 15px;
+  }
+  .kpi span{display:block;font-size:11.5px;color:var(--muted);font-weight:700;letter-spacing:.04em;}
+  .kpi b{display:block;font-size:16px;margin-top:5px;line-height:1.4;}
+  .kpi small{display:block;font-size:11.5px;color:var(--muted);margin-top:3px;}
+
+  .checklist{list-style:none;margin:0;padding:0;}
+  .checklist li{
+    position:relative;padding:7px 0 7px 24px;font-size:13px;color:var(--ink2);
+    border-bottom:1px dashed var(--line2);
+  }
+  .checklist li:last-child{border-bottom:0;}
+  .checklist li::before{
+    content:"";position:absolute;left:2px;top:14px;width:7px;height:7px;border-radius:2px;
+    background:var(--amber);
+  }
+  .checklist.risk li::before{background:var(--red);}
+  .checklist.blue li::before{background:var(--blue);}
+
+  .tag{
+    display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.03em;
+    padding:2px 7px;border-radius:999px;border:1px solid transparent;vertical-align:1px;
+  }
+  .tag-core{background:#fdeef0;border-color:#f7d3d9;color:#a01d31;}
+  .tag-imp{background:var(--amber-bg);border-color:#f6e3c4;color:#8a5607;}
+  .tag-norm{background:#f1f3f7;border-color:#e2e7ef;color:#5c6a7e;}
+  .tag-ok{background:var(--green-bg);border-color:#cfeee1;color:#0a6b4b;}
+  .tag-blue{background:var(--blue-bg);border-color:#d6e2ff;color:#23427f;}
+
+  .two-col{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;}
+  .muted{color:var(--muted);}
+  .small{font-size:12px;}
+  .tight{margin:0;}
+  .mt8{margin-top:8px;}
+  .mt12{margin-top:12px;}
+  .mt16{margin-top:16px;}
+
+  footer{
+    border-top:1px solid var(--line);background:#fff;margin-top:8px;padding:24px 0 34px;
+  }
+  footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start;}
+  footer .small{max-width:760px;line-height:1.7;}
+
+  @media (max-width: 1100px){
+    .two-col{grid-template-columns:1fr;}
+  }
+  @media (max-width: 980px){
+    .hero h1{font-size:32px;}
+    .hero-stats{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .grid-3,.grid-4,.erd,.kpi-row{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .chain{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .chain-step{border-bottom:1px solid var(--line2);}
+    .chain-step::after{display:none;}
+    .handoff{grid-template-columns:1fr;}
+    .seq-row{grid-template-columns:42px 1fr;grid-auto-rows:auto;}
+    .seq-row .seq-to{grid-column:2;}
+    .toc .wrap{flex-wrap:nowrap;overflow-x:auto;padding-right:18px;}
+  }
+  @media (max-width: 640px){
+    .wrap{padding:0 15px;}
+    .hero{padding:38px 0 32px;}
+    .hero h1{font-size:27px;}
+    .grid-2,.grid-3,.grid-4,.erd,.kpi-row{grid-template-columns:1fr;}
+    .chain{grid-template-columns:1fr;}
+    h2{font-size:21px;}
+    .card{padding:18px 16px;}
+  }
+  @media print{
+    .toc{display:none;}
+    .hero{padding:26px 0;}
+    body{background:#fff;}
+    .card,.table-wrap,.swim,.seq,.entity{box-shadow:none;}
+    section{break-inside:avoid;}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">东风日产社区 · 业务逻辑梳理</div>
+    <h1>一店一码</h1>
+    <p class="lead">
+      以专营店专属二维码为入口，串联用户报名、第三方内容采集、AI 内容与互动评分、运营两阶段审核，
+      最终形成可归因、可量化、可追溯的第三方媒体口碑报表。
+    </p>
+    <div class="meta">
+      <span class="meta-pill">版本 v1.0</span>
+      <span class="meta-pill">梳理日期 2026-12-01</span>
+      <span class="meta-pill">读者：产品 / 运营 / 项目管理</span>
+      <span class="meta-pill">口径：以后端当前实现为准</span>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><b>5</b><span>可采集内容平台</span></div>
+      <div class="stat"><b>2</b><span>采集服务（数说 / 深演）</span></div>
+      <div class="stat"><b>2</b><span>AI 评分服务（内容 / 效果）</span></div>
+      <div class="stat"><b>T+8 天</b><span>报名后开始采集</span></div>
+      <div class="stat"><b>2 阶段</b><span>基础审核 → 效果审核</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="wrap">
+    <a href="#sec-overview"><strong>01</strong>一分钟读懂</a>
+    <a href="#sec-actors"><strong>02</strong>角色与系统</a>
+    <a href="#sec-flow"><strong>03</strong>端到端流程</a>
+    <a href="#sec-apply"><strong>04</strong>报名与 VIN</a>
+    <a href="#sec-collect"><strong>05</strong>数据采集</a>
+    <a href="#sec-ai"><strong>06</strong>AI 评分</a>
+    <a href="#sec-review"><strong>07</strong>后台审核</a>
+    <a href="#sec-state"><strong>08</strong>状态与口径</a>
+    <a href="#sec-deps"><strong>09</strong>外部依赖</a>
+    <a href="#sec-data"><strong>10</strong>数据模型</a>
+    <a href="#sec-risk"><strong>11</strong>边界与待确认</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- ================= 01 ================= -->
+  <section id="sec-overview">
+    <div class="sec-head">
+      <div class="sec-kicker"><span>01</span>业务全景</div>
+      <h2>一分钟读懂一店一码</h2>
+      <p class="sec-desc">一句话：门店出码、用户报名、系统采集、AI 评分、运营审核，最后沉淀为带门店归属的口碑报表。</p>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <h3 class="red"><span class="bar"></span>是什么</h3>
+        <p class="tight">以专营店为单位分发的活动二维码（一店一码）。用户扫码进入活动 H5，提交自己在第三方平台发布的购车 / 用车内容链接，系统自动完成采集、评分与审核。</p>
+      </div>
+      <div class="card">
+        <h3 class="blue"><span class="bar"></span>解决什么</h3>
+        <p class="tight">把分散在汽车之家、易车、抖音、懂车帝、小红书的口碑内容，归因到具体门店与活动，形成统一的互动数据、AI 评分、审核分级和积分记录。</p>
+      </div>
+      <div class="card">
+        <h3 class="green"><span class="bar"></span>最终产出</h3>
+        <p class="tight">后台「业务报表 → 第三方媒体报表 → 口碑」中的一条条报表记录：门店、VIN / 车系、互动数据、AI 三项评分、审核分级 / 积分、截图戳，并支持导出。</p>
+      </div>
+    </div>
+
+    <div class="card mt12">
+      <h3 class="red"><span class="bar"></span>业务主线</h3>
+      <div class="chain">
+        <div class="chain-step"><div class="no">STEP 01</div><b>门店出码</b><span>门店专属二维码 / 活动 H5，透传门店编码</span></div>
+        <div class="chain-step"><div class="no">STEP 02</div><b>用户报名</b><span>选平台、贴内容链接、按活动要求校验 VIN</span></div>
+        <div class="chain-step"><div class="no">STEP 03</div><b>自动采集</b><span>报名后第 8 天起，定时采集内容与互动数据</span></div>
+        <div class="chain-step"><div class="no">STEP 04</div><b>AI 评分</b><span>内容评分 + 互动评分，形成综合评分</span></div>
+        <div class="chain-step"><div class="no">STEP 05</div><b>运营审核</b><span>基础审核 → 效果审核，定分级与积分</span></div>
+        <div class="chain-step"><div class="no">STEP 06</div><b>沉淀与导出</b><span>报表展示、审核留痕、异步导出</span></div>
+      </div>
+      <div class="note mt12">
+        <b>门店归属规则：</b>报名时透传 <code>dealer_code</code>；为空时后台按「通用码」展示。报表中的大区 / 小区 / 专营店类型来自门店主数据。
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 02 ================= -->
+  <section id="sec-actors">
+    <div class="sec-head">
+      <div class="sec-kicker"><span>02</span>角色与系统</div>
+      <h2>谁在参与这条链路</h2>
+      <p class="sec-desc">一店一码不是单点功能，而是「C 端 H5 + 社区后端 + 两类采集服务 + 两类 AI 服务 + 会员 CRM + 运营后台」的组合。</p>
+    </div>
+
+    <div class="grid-4">
+      <div class="actor">
+        <span class="kind">C 端</span>
+        <b>用户 / 门店</b>
+        <p>扫码进入活动 H5，选择发布平台，粘贴帖子链接，按活动要求填写 VIN 后 6 位；后续可查询 / 修改报名链接。</p>
+      </div>
+      <div class="actor">
+        <span class="kind">自有系统</span>
+        <b>社区后端（PHP）</b>
+        <p>报名校验、VIN 匹配、建报表与采集任务、定时采集、评分调度、回调处理、审核与导出接口。</p>
+      </div>
+      <div class="actor ext">
+        <span class="kind">外部服务</span>
+        <b>数说采集</b>
+        <p>覆盖汽车之家、易车、抖音、懂车帝：创建采集作业、批量查询主贴详情与互动数据。</p>
+      </div>
+      <div class="actor ext">
+        <span class="kind">外部服务</span>
+        <b>深演采集</b>
+        <p>小红书专用：提交采集任务、按任务查询笔记详情与互动数据。</p>
+      </div>
+      <div class="actor ext">
+        <span class="kind">外部服务</span>
+        <b>AI 内容评分</b>
+        <p>按活动配置的「AI 审核要求」对标题 / 正文评分，返回内容评分、等级、标签、评分理由。</p>
+      </div>
+      <div class="actor ext">
+        <span class="kind">外部服务</span>
+        <b>AI 效果评分</b>
+        <p>按点赞、评论、阅读计算互动（效果）评分，支持规则模板与 Excel 规则重载。</p>
+      </div>
+      <div class="actor ext">
+        <span class="kind">外部服务</span>
+        <b>会员中心 / CRM</b>
+        <p>按用户 mid 查询 CRM 车辆卡，按 VIN 反查车系，回填关联手机号，支撑 VIN 校验与补全。</p>
+      </div>
+      <div class="actor op">
+        <span class="kind">运营</span>
+        <b>管理后台</b>
+        <p>活动配置、报表筛选、两阶段审核、互动数录入、采集重置、AI 评分修正、异步导出。</p>
+      </div>
+    </div>
+
+    <div class="card mt12">
+      <h3 class="amber"><span class="bar"></span>系统边界（产品视角）</h3>
+      <div class="two-col">
+        <div>
+          <ul class="checklist blue">
+            <li><b>本仓库覆盖：</b>报名接口、VIN 逻辑、采集调度、AI 评分调度与回调、审核、导出、报表查询。</li>
+            <li><b>本仓库不覆盖：</b>门店二维码的生成与分发、活动 H5 页面本身、第三方平台账号体系。</li>
+            <li><b>门店编码来源：</b>由 H5 入口透传 <code>dealer_code</code>；后台不生成二维码。</li>
+          </ul>
+        </div>
+        <div>
+          <div class="warn tight">
+            <b>关键前提：</b>用户必须先在第三方平台发布内容，再把链接提交到活动 H5；系统不代发内容，也不抓取用户主页，只按提交的链接采集。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 03 ================= -->
+  <section id="sec-flow">
+    <div class="sec-head">
+      <div class="sec-kicker"><span>03</span>主流程</div>
+      <h2>端到端泳道图</h2>
+      <p class="sec-desc">从扫码到审核完成，核心时序是：报名 → 等待 8 天 → 采集 → AI 评分 → 人工审核 → 展示 / 导出。</p>
+    </div>
+
+    <div class="card">
+      <div class="swim">
+        <div class="swim-inner">
+          <div class="swim-head">
+            <div class="swim-lane" style="background:#f7f9fc;">阶段</div>
+            <div class="swim-track">
+              <div class="swim-head-cell">① 扫码<em>T0</em></div>
+              <div class="swim-head-cell">② 报名<em>T0</em></div>
+              <div class="swim-head-cell">③ 等待<em>T+8 天</em></div>
+              <div class="swim-head-cell">④ 提交采集<em>定时</em></div>
+              <div class="swim-head-cell">⑤ 结果回写<em>采集成功</em></div>
+              <div class="swim-head-cell">⑥ 内容评分<em>异步</em></div>
+              <div class="swim-head-cell">⑦ 互动评分<em>同步</em></div>
+              <div class="swim-head-cell">⑧ 审核<em>人工</em></div>
+              <div class="swim-head-cell">⑨ 展示<em>持续</em></div>
+            </div>
+          </div>
+
+          <div class="swim-row">
+            <div class="swim-lane"><i></i>用户 / 门店</div>
+            <div class="swim-track">
+              <div class="swim-node user" style="grid-column:1 / span 2;"><b>扫码进入活动 H5</b><small>门店码透传 dealer_code</small></div>
+              <div class="swim-node user" style="grid-column:3 / span 1;"><b>提交报名</b><small>选平台 / 贴链接 / 填 VIN 后 6 位</small></div>
+              <div class="swim-node ghost" style="grid-column:8 / span 2;"><b>查看结果</b><small>积分 / 审核结果 / 修改报名链接</small></div>
+            </div>
+          </div>
+
+          <div class="swim-row">
+            <div class="swim-lane"><i></i>社区后端</div>
+            <div class="swim-track">
+              <div class="swim-node backend" style="grid-column:2 / span 2;"><b>校验并建单</b><small>防重复 / 链接唯一 / VIN 匹配；生成报表 + 采集任务</small></div>
+              <div class="swim-node backend" style="grid-column:4 / span 2;"><b>定时扫描（每 10 分钟）</b><small>下发采集任务、查询采集结果</small></div>
+              <div class="swim-node backend" style="grid-column:6 / span 2;"><b>评分调度</b><small>生成评分记录 → 下发 AI → 回调后查询回写</small></div>
+              <div class="swim-node backend" style="grid-column:8 / span 2;"><b>审核与留痕</b><small>分级 / 积分 / 截图戳 / 审核记录</small></div>
+            </div>
+          </div>
+
+          <div class="swim-row">
+            <div class="swim-lane collect"><i></i>采集服务</div>
+            <div class="swim-track">
+              <div class="swim-node collect" style="grid-column:4 / span 1;"><b>提交采集</b><small>数说（4 平台）<br>深演（小红书）</small></div>
+              <div class="swim-node collect" style="grid-column:5 / span 2;"><b>返回详情与互动数据</b><small>标题 / 正文 / 作者 / 阅读 / 点赞 / 评论 / 转发 / 发布时间</small></div>
+            </div>
+          </div>
+
+          <div class="swim-row">
+            <div class="swim-lane ai"><i></i>AI 服务</div>
+            <div class="swim-track">
+              <div class="swim-node ai" style="grid-column:6 / span 1;"><b>内容评分</b><small>标题 / 正文 / 活动审核要求</small></div>
+              <div class="swim-node ai" style="grid-column:7 / span 2;"><b>互动评分</b><small>点赞 / 评论 / 阅读 → 效果分</small></div>
+            </div>
+          </div>
+
+          <div class="swim-row">
+            <div class="swim-lane admin"><i></i>运营后台</div>
+            <div class="swim-track">
+              <div class="swim-node ghost" style="grid-column:2 / span 2;"><b>配置活动</b><small>关联平台 / 允许车系 / 是否校验 VIN / AI 审核要求</small></div>
+              <div class="swim-node admin" style="grid-column:8 / span 2;"><b>报表审核</b><small>基础审核 → 效果审核 → 导出 / 修正评分</small></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="blue mt16"><span class="bar"></span>跨系统交互（关键衔接点）</h3>
+      <div class="handoff">
+        <div><b>H5 → 社区：</b>报名接口提交门店、活动、平台、链接、VIN 后 6 位。</div>
+        <div><b>社区 → 采集：</b>提交采集作业，获取采集任务 ID。</div>
+        <div><b>社区 → 采集：</b>按任务 ID 或链接查询帖子详情。</div>
+        <div><b>社区 → AI：</b>下发内容评分任务（带回调地址与批次号）。</div>
+        <div><b>AI → 社区：</b>批次完成回调；社区再按任务 ID 查询评分详情。</div>
+        <div><b>社区 → 后台：</b>报表列表、审核记录、导出、评分修正。</div>
+      </div>
+
+      <div class="warn mt12">
+        <b>时间口径：</b>采集任务在报名时创建，计划采集时间 = 报名时间 + 8 天；此后由每 10 分钟一次的定时任务扫描执行。
+        非小红书渠道在提交采集后至少等待 10 分钟才查询结果；小红书提交后直接查询。
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 04 ================= -->
+  <section id="sec-apply">
+    <div class="sec-head">
+      <div class="sec-kicker"><span>04</span>报名</div>
+      <h2>报名校验与 VIN 规则</h2>
+      <p class="sec-desc">报名是整条链路的入口，决定门店归属、平台渠道、采集链接和用户 / 车辆身份。</p>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <h3 class="blue"><span class="bar"></span>报名入参</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>字段</th><th>必填</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td><code>dealer_code</code></td><td>否</td><td>门店编码，由 H5 入口透传；为空按「通用码」</td></tr>
+              <tr><td><code>activity_id</code></td><td>是</td><td>活动 ID，必须在活动表中存在</td></tr>
+              <tr><td><code>platform_id</code></td><td>是</td><td>发布平台，映射到采集站点（小红书 / 汽车之家 / 易车 / 抖音 / 懂车帝）</td></tr>
+              <tr><td><code>user_enter_path</code></td><td>是</td><td>用户填写的第三方内容链接 / 文案，系统正则提取首个有效链接</td></tr>
+              <tr><td><code>vin</code></td><td>否</td><td>VIN 后 6 位（最长 6 位），活动开启 VIN 校验时按规则使用</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note mt12">
+          <b>防重复与唯一性：</b>
+          同一「活动 + 平台 + 用户」只能报名一次；同一内容链接不能被重复使用；提交时加 5 秒防抖锁，避免重复点击。
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="red"><span class="bar"></span>报名后系统落库</h3>
+        <ul class="checklist blue">
+          <li><b>报表主记录：</b>生成 <code>creation_statement</code>，保存用户、活动、平台、门店、VIN / 车系 / 获取方式。</li>
+          <li><b>采集任务：</b>生成 <code>creation_data_story_collect_log</code>，计划采集时间 = 当前时间 + 8 天，站点按平台映射。</li>
+          <li><b>审核阶段：</b>初始为「待审核」；修改报名链接时重置为待审核。</li>
+          <li><b>修改链接：</b>旧的采集任务全部作废（状态 4），并新建一条采集任务，重新等待 8 天。</li>
+        </ul>
+        <div class="ok mt8">
+          <b>设计意图：</b>给用户留出内容发酵时间，避免报名当天采集导致互动数据偏低。
+        </div>
+      </div>
+    </div>
+
+    <div class="card mt12">
+      <h3 class="purple"><span class="bar"></span>VIN 判定流程</h3>
+      <div class="tree">
+        <div class="tree-root">用户提交报名</div>
+        <div class="tree-branches">
+          <div class="branch">
+            <div class="branch-label">活动未开启 VIN 校验</div>
+            <div class="tree-node">VIN / 车系留空，直接生成报表与采集任务</div>
+          </div>
+          <div class="branch">
+            <div class="branch-label">活动开启 VIN 校验</div>
+            <div class="tree-node">按用户 mid 读取 CRM 车辆卡（会员类型 = 1）</div>
+            <div class="tree-split">
+              <div class="branch">
+                <div class="branch-label">车辆卡 0 张，或超过 5 张</div>
+                <div class="tree-node warn">必须手动填写 VIN 后 6 位 → 调 CRM 反查车系（查不到不阻断报名）</div>
+              </div>
+              <div class="branch">
+                <div class="branch-label">车辆卡 1 ~ 5 张</div>
+                <div class="tree-node">在车辆卡中自动匹配「活动允许车系」</div>
+                <div class="tree-split">
+                  <div class="branch">
+                    <div class="branch-label">匹配成功</div>
+                    <div class="tree-node ok">保存系统 VIN、会员卡号、车系、关联手机号；获取方式 = 系统匹配</div>
+                  </div>
+                  <div class="branch">
+                    <div class="branch-label">匹配失败</div>
+                    <div class="tree-node">降级为手动填写 VIN 后 6 位 → CRM 反查；获取方式 = 手动输入</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="note mt12">
+        <b>每日补全任务（01:00）：</b>针对「手动输入 VIN 且未完成系统匹配」的报表，最多重试 90 次。
+        优先级：① VIN 后 6 位 + 车系都匹配 → 回填系统 VIN、卡号、车系、关联手机号；② 仅车系匹配 → 只回填车系与手机号；③ 都不匹配 → 不更新。
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 05 ================= -->
+  <section id="sec-collect">
+    <div class="sec-head">
+      <div class="sec-kicker"><span>05</span>采集</div>
+      <h2>数据采集：什么时候采、谁来采、采到什么</h2>
+      <p class="sec-desc">采集层把第三方帖子变成结构化互动数据，是后续 AI 评分与运营审核的数据基础。</p>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <h3 class="green"><span class="bar"></span>采集时间轴</h3>
+        <div class="timeline">
+          <div class="tl-item red">
+            <span class="tl-time">T0 · 报名</span>
+            <b>创建采集任务</b>
+            <p>计划采集时间 = 报名时间 + 8 天；状态 = 待处理。</p>
+          </div>
+          <div class="tl-item">
+            <span class="tl-time">T+8 天起 · 每 10 分钟</span>
+            <b>扫描待处理任务并提交采集</b>
+            <p>小红书 → 深演；汽车之家 / 易车 / 抖音 / 懂车帝 → 数说。提交成功状态 = 已提交，记录采集任务 ID。</p>
+          </div>
+          <div class="tl-item purple">
+            <span class="tl-time">提交后 · 每 10 分钟</span>
+            <b>查询采集结果</b>
+            <p>非小红书需在提交后至少 10 分钟查询；小红书提交后直接查询。成功则回写详情与互动数据。</p>
+          </div>
+          <div class="tl-item green">
+            <span class="tl-time">采集成功</span>
+            <b>生成 AI 评分记录并入队</b>
+            <p>采集状态 = 采集成功；创建评分记录（渠道 = 一店一码），异步下发内容评分与互动评分。</p>
+          </div>
+        </div>
+        <div class="risk mt12">
+          <b>扫描窗口：</b>定时任务只扫描「计划采集时间落在最近 3 天内」的任务。超过 3 天仍未成功的任务不会自动再次扫描，需要运营在后台点「采集」重置。
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="blue"><span class="bar"></span>平台与采集服务映射</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>用户选择平台</th><th>采集服务</th><th>站点标识</th><th>备注</th></tr></thead>
+            <tbody>
+              <tr><td>小红书</td><td>深演</td><td><code>xhs</code></td><td>采集时间窗：计划时间往前 180 天 ~ 计划时间</td></tr>
+              <tr><td>汽车之家</td><td>数说</td><td><code>autohome</code></td><td>统一走新采集服务</td></tr>
+              <tr><td>易车</td><td>数说</td><td><code>yiche</code></td><td>统一走新采集服务</td></tr>
+              <tr><td>抖音</td><td>数说</td><td><code>douyin</code></td><td>统一走新采集服务</td></tr>
+              <tr><td>懂车帝</td><td>数说</td><td><code>dcd</code></td><td>统一走新采集服务</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note mt12">
+          <b>采集成功写入：</b>标题、正文、公域昵称、媒体用户 ID、阅读数、点赞数、评论数、转发数、发布时间、采集时间、评赞比。
+        </div>
+        <div class="ok mt8">
+          <b>评赞比：</b>评论数 ÷ 点赞数 × 100%，保留两位小数；点赞为 0 时记 0.00。
+        </div>
+      </div>
+    </div>
+
+    <div class="card mt12">
+      <h3 class="amber"><span class="bar"></span>采集失败与人工兜底</h3>
+      <div class="grid-3">
+        <div>
+          <b>失败表现</b>
+          <p class="small muted tight mt8">采集状态变为「采集失败」，同时记录错误码与错误原因；报表仍保留，等待运营处理。</p>
+        </div>
+        <div>
+          <b>后台「采集」按钮</b>
+          <p class="small muted tight mt8">仅当采集失败且未手动录入时可点；点击后重置为待处理，计划 5 分钟后重新采集。</p>
+        </div>
+        <div>
+          <b>后台「录入」按钮</b>
+          <p class="small muted tight mt8">采集失败或已手动录入时可录入阅读 / 点赞 / 评论 / 转发；录入后状态改为采集成功，并标记手动录入，不再自动采集。</p>
+        </div>
+      </div>
+      <div class="warn mt12">
+        <b>注意：</b>手动录入只补互动数据，不会再触发 AI 评分任务。若此前采集失败，该条报表将没有 AI 评分，需要运营人工判断或走评分修正。
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 06 ================= -->
+  <section id="sec-ai">
+    <div class="sec-head">
+      <div class="sec-kicker"><span>06</span>AI 评分</div>
+      <h2>内容评分 + 互动评分 = 综合评分</h2>
+      <p class="sec-desc">采集成功后自动生成评分记录：内容评分走异步任务与回调，互动评分同步返回；两者独立存储、独立可修正。</p>
+    </div>
+
+    <div class="card">
+      <h3 class="purple"><span class="bar"></span>评分时序</h3>
+      <div class="seq">
+        <div class="seq-row">
+          <div class="seq-no">1</div>
+          <div class="seq-from community">社区后端</div>
+          <div class="seq-action"><b>批量下发内容评分</b>：标题、正文、平台、活动「AI 审核要求」、回调地址、批次号、内容 ID。</div>
+          <div class="seq-to ai">AI 内容评分</div>
+        </div>
+        <div class="seq-row">
+          <div class="seq-no">2</div>
+          <div class="seq-from ai">AI 内容评分</div>
+          <div class="seq-action"><b>批次完成回调</b>：携带批次号 + 完成时间，通知社区可以查询结果。</div>
+          <div class="seq-to community">社区后端</div>
+        </div>
+        <div class="seq-row">
+          <div class="seq-no">3</div>
+          <div class="seq-from community">社区后端（队列）</div>
+          <div class="seq-action"><b>按任务 ID 查询评分详情</b>：内容评分、等级、内容标签、评分理由。</div>
+          <div class="seq-to ai">AI 内容评分</div>
+        </div>
+        <div class="seq-row">
+          <div class="seq-no">4</div>
+          <div class="seq-from community">社区后端</div>
+          <div class="seq-action"><b>同步请求互动评分</b>：点赞、评论、阅读 + 渠道 / 平台 + 规则模板。</div>
+          <div class="seq-to ai">AI 效果评分</div>
+        </div>
+        <div class="seq-row">
+          <div class="seq-no">5</div>
+          <div class="seq-from community">社区后端</div>
+          <div class="seq-action"><b>回写评分记录</b>：内容评分 / 等级 / 标签 / 理由；互动评分 / 状态。内容评分回写时同步生成 AI 创作评分记录，互动评分只回写评分字段。</div>
+          <div class="seq-to db">数据库</div>
+        </div>
+      </div>
+
+      <div class="grid-2 mt12">
+        <div class="note">
+          <b>内容评分口径：</b>AI 按活动配置的「AI 审核要求」对标题与正文打分；返回内容评分、评分等级、内容标签、评分理由（0 分理由或维度影响说明）。
+        </div>
+        <div class="note">
+          <b>互动评分口径：</b>以点赞、评论、阅读为输入，按效果评分规则模板计算；规则未覆盖时分数可能为空 / 0，前台展示需统一口径。
+        </div>
+      </div>
+
+      <div class="ok mt8">
+        <b>综合评分：</b>AI 综合评分 = 内容评分 + 效果评分。两个都为空时展示「-」；只有一个有值时，空值按 0 计算。
+        综合评分的区间筛选在数据库层用空值兜底后求和，保证查询准确。
+      </div>
+    </div>
+
+    <div class="card mt12">
+      <h3 class="amber"><span class="bar"></span>展示与人工修正</h3>
+      <div class="grid-2">
+        <div>
+          <b>报表列表 / 导出展示</b>
+          <ul class="checklist blue mt8">
+            <li>AI 内容评分、AI 效果评分：为空显示「-」</li>
+            <li>AI 综合评分：两项都为空显示「-」</li>
+            <li>AI 内容标签、AI 评分理由、截图戳（戳图 URL）</li>
+            <li>导出为异步任务，包含上述 AI 字段</li>
+          </ul>
+        </div>
+        <div>
+          <b>人工修正</b>
+          <ul class="checklist mt8">
+            <li>列表点击 AI 内容评分 / AI 效果评分可弹窗修改，填写备注</li>
+            <li>一店一码渠道独立存储：内容评分不与帖子 / 双发同步</li>
+            <li>效果评分各渠道完全独立，互不同步</li>
+            <li>每次修改写入修改记录，可按渠道查询历史</li>
+          </ul>
+        </div>
+      </div>
+      <div class="warn mt12">
+        <b>注意：</b>一店一码修改评分时，<code>id</code> 传报表 ID；系统会更新该报表「最新一条」评分记录。若不存在则自动创建一条评分记录。
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 07 ================= -->
+  <section id="sec-review">
+    <div class="sec-head">
+      <div class="sec-kicker"><span>07</span>审核</div>
+      <h2>运营后台：两阶段审核与结果沉淀</h2>
+      <p class="sec-desc">入口：业务报表 → 第三方媒体报表 → 口碑。审核完成后，分级、积分、标签、截图戳共同构成最终口碑结果。</p>
+    </div>
+
+    <div class="card">
+      <h3 class="amber"><span class="bar"></span>操作矩阵</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>操作</th><th>可用条件</th><th>行为</th><th>结果 / 注意</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><b>审核</b></td>
+              <td>采集成功（状态 2）</td>
+              <td>基础审核 → 效果审核；分级、审核说明、优质内容标签、基础积分、效果积分、截图戳</td>
+              <td>基础审核生成审核记录；效果审核更新同一条记录；首次效果审核推进阶段，后续可继续编辑</td>
+            </tr>
+            <tr>
+              <td><b>采集</b></td>
+              <td>采集失败且未手动录入</td>
+              <td>重置为待处理，计划 5 分钟后重新采集</td>
+              <td>仅重置当前最新一条采集任务；成功后重新进入审核流程</td>
+            </tr>
+            <tr>
+              <td><b>录入</b></td>
+              <td>采集失败；或手动录入后已采集成功</td>
+              <td>录入阅读 / 点赞 / 评论 / 转发</td>
+              <td>状态改为采集成功并标记手动录入；之后不再自动采集</td>
+            </tr>
+            <tr>
+              <td><b>AI 评分修正</b></td>
+              <td>列表点击评分数值</td>
+              <td>修改内容评分 / 效果评分，填写备注</td>
+              <td>更新最新评分记录，并写入修改记录</td>
+            </tr>
+            <tr>
+              <td><b>导出</b></td>
+              <td>任意筛选条件</td>
+              <td>异步导出 CSV / Excel</td>
+              <td>包含互动数据、AI 评分、审核分级 / 积分 / 戳图等字段</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="two-col mt12">
+      <div class="card">
+        <h3 class="green"><span class="bar"></span>审核阶段状态机</h3>
+        <div class="state-row">
+          <div class="st blue"><b>0</b>待审核</div>
+          <span class="arrow">→</span>
+          <div class="st amber"><b>1</b>基础审核完成</div>
+          <span class="arrow">→</span>
+          <div class="st green"><b>2</b>效果审核完成</div>
+        </div>
+        <ul class="checklist mt8">
+          <li><b>基础审核：</b>分级必填；生成审核记录并回填到最新一条采集任务。</li>
+          <li><b>效果审核：</b>分级必填；更新同一条审核记录；首次效果审核把阶段推进到 2。</li>
+          <li><b>多次编辑：</b>效果审核完成后仍可继续修改，不再推进阶段。</li>
+          <li><b>审核按钮：</b>仅采集成功可点；当前实现没有额外的「发布满 7 天」后端校验。</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3 class="red"><span class="bar"></span>审核字段与展示</h3>
+        <ul class="checklist mt8">
+          <li><b>分级：</b>1 普通 / 2 次优 / 3 优质 / 4 精选 / 5 审核不通过。</li>
+          <li><b>积分：</b>基础积分 + 效果积分，默认 0，可多次编辑。</li>
+          <li><b>标签与说明：</b>优质内容标签（≤30 字）、审核说明（≤200 字）、积分备注（≤200 字）。</li>
+          <li><b>截图戳：</b>审核弹窗上传图片（JPG / PNG，≤2M），保存为戳图 URL；保留已有戳文字。</li>
+          <li><b>审核记录详情：</b>额外返回 AI 内容评分、AI 效果评分、AI 综合评分、内容标签、评分理由、优质内容标签、截图戳。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card mt12">
+      <h3 class="blue"><span class="bar"></span>报表筛选维度（口碑 Tab）</h3>
+      <div class="grid-4">
+        <div class="kpi"><span>用户维度</span><b>用户 ID / 用户身份</b><small>品牌、AI 创作用户</small></div>
+        <div class="kpi"><span>归属维度</span><b>专营店 / 活动</b><small>门店名称、门店编码、活动名称</small></div>
+        <div class="kpi"><span>内容维度</span><b>渠道 / 帖子类型</b><small>平台、分级、审核阶段、采集结果</small></div>
+        <div class="kpi"><span>AI 维度</span><b>三项评分 + 标签</b><small>内容 / 效果 / 综合评分区间、内容标签</small></div>
+      </div>
+      <div class="note mt12">
+        <b>时间筛选：</b>发布时间、创建时间、审核时间、更新时间（采集时间）。<b>列表口径：</b>AI 评分取该报表最新一条评分记录。
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 08 ================= -->
+  <section id="sec-state">
+    <div class="sec-head">
+      <div class="sec-kicker"><span>08</span>状态与口径</div>
+      <h2>四组状态机与关键指标</h2>
+      <p class="sec-desc">对齐状态定义，避免「采集成功但评分未完成」「审核完成但数据未采到」等口径争议。</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3 class="green"><span class="bar"></span>采集状态</h3>
+        <div class="state-row">
+          <div class="st gray"><b>0</b>待处理</div>
+          <span class="arrow">→</span>
+          <div class="st blue"><b>1</b>发起采集</div>
+          <span class="arrow">→</span>
+          <div class="st green"><b>2</b>采集成功</div>
+        </div>
+        <div class="state-row">
+          <div class="st blue"><b>1</b>发起采集</div>
+          <span class="arrow">→</span>
+          <div class="st red"><b>3</b>采集失败</div>
+        </div>
+        <div class="state-row">
+          <div class="st gray"><b>0/1/2/3</b>任意</div>
+          <span class="arrow">→</span>
+          <div class="st gray"><b>4</b>已作废</div>
+        </div>
+        <p class="st-note">修改报名链接时，旧采集任务全部置为「已作废」，并新建一条待处理任务。</p>
+      </div>
+
+      <div class="card">
+        <h3 class="purple"><span class="bar"></span>内容评分状态</h3>
+        <div class="state-row">
+          <div class="st gray"><b>0</b>待下发</div>
+          <span class="arrow">→</span>
+          <div class="st blue"><b>1</b>已下发</div>
+          <span class="arrow">→</span>
+          <div class="st green"><b>2</b>评分完成</div>
+        </div>
+        <p class="st-note">表结构预留了「3 下发失败」，当前代码未写入该状态；下发失败会保留原状态并记录 API 日志与错误日志。</p>
+      </div>
+
+      <div class="card">
+        <h3 class="amber"><span class="bar"></span>审核阶段</h3>
+        <div class="state-row">
+          <div class="st blue"><b>0</b>待审核</div>
+          <span class="arrow">→</span>
+          <div class="st amber"><b>1</b>基础审核完成</div>
+          <span class="arrow">→</span>
+          <div class="st green"><b>2</b>效果审核完成</div>
+        </div>
+        <p class="st-note">效果审核完成后可继续编辑，阶段保持 2；修改报名链接会把阶段重置为 0。</p>
+      </div>
+
+      <div class="card">
+        <h3 class="red"><span class="bar"></span>审核分级</h3>
+        <div class="state-row">
+          <div class="st gray"><b>1</b>普通</div>
+          <div class="st gray"><b>2</b>次优</div>
+          <div class="st amber"><b>3</b>优质</div>
+          <div class="st green"><b>4</b>精选</div>
+          <div class="st red"><b>5</b>审核不通过</div>
+        </div>
+        <p class="st-note">分级由运营在审核弹窗选择；基础审核与效果审核均必填。</p>
+      </div>
+    </div>
+
+    <div class="card mt12">
+      <h3 class="blue"><span class="bar"></span>指标口径</h3>
+      <div class="kpi-row">
+        <div class="kpi"><span>互动数</span><b>点赞 + 评论</b><small>列表与导出口径一致</small></div>
+        <div class="kpi"><span>评赞比</span><b>评论 ÷ 点赞 × 100%</b><small>点赞为 0 → 0.00</small></div>
+        <div class="kpi"><span>AI 综合评分</span><b>内容 + 效果</b><small>都为空 → 「-」；单边为空按 0</small></div>
+        <div class="kpi"><span>审核次数</span><b>关联审核记录数</b><small>状态非 0 的记录计数</small></div>
+      </div>
+      <div class="warn mt12">
+        <b>展示口径提醒：</b>报表列表的 AI 评分取「该报表最新一条评分记录」，而不是「本次采集任务对应的评分」。
+        如果用户修改过报名链接并产生新的采集任务，旧评分记录仍保留，需要确认展示与对账口径。
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 09 ================= -->
+  <section id="sec-deps">
+    <div class="sec-head">
+      <div class="sec-kicker"><span>09</span>外部依赖</div>
+      <h2>依赖清单与失败影响</h2>
+      <p class="sec-desc">一店一码强依赖采集与 AI 服务；任何一个环节异常，链路会在对应节点停住，需要运营介入或等待下次调度。</p>
+    </div>
+
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>依赖方</th>
+              <th>作用</th>
+              <th>调用方向</th>
+              <th>关键接口 / 配置</th>
+              <th>失败表现与兜底</th>
+              <th>重要度</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>数说采集开放平台</b><br><span class="small muted">kox-all.ipinyou.com</span></td>
+              <td>创建采集作业；批量查询主贴详情</td>
+              <td>社区 → 数说</td>
+              <td><code>POST api/abi/ug/collect/job</code><br><code>POST api/abi/ug/post/v2/list</code><br>Token：<code>DATA_STORY_TOKEN</code></td>
+              <td>提交失败 → 采集失败并记录错误；查询无结果 → 继续等待下次扫描；服务异常 → 日志 + 运营重置采集</td>
+              <td><span class="tag tag-core">核心</span></td>
+            </tr>
+            <tr>
+              <td><b>深演采集服务</b><br><span class="small muted">小红书专用</span></td>
+              <td>提交小红书采集任务；按任务查询笔记详情</td>
+              <td>社区 → 深演</td>
+              <td><code>exdgw/api/crawl/remote/task/saveByTxt</code><br><code>exdgw/api/sq/crawl/reset/subject/query</code><br>配置：<code>shen_yan</code> 服务地址 / Token / subjectId</td>
+              <td>提交失败 → 采集失败；结果为空 → 继续等待；采集时间窗为计划时间往前 180 天</td>
+              <td><span class="tag tag-core">核心</span></td>
+            </tr>
+            <tr>
+              <td><b>AI 内容评分服务</b><br><span class="small muted">UGC 内容评分管道</span></td>
+              <td>按活动审核要求对标题 / 正文评分；异步回调 + 任务详情查询</td>
+              <td>社区 ↔ AI（回调）</td>
+              <td><code>POST api/v1/channel/yidianyima/score/batch</code><br><code>GET api/v1/channel/yidianyima/task/{task_id}</code><br>AK/SK 签名；回调：<code>/api/third/score/data-story-callback</code></td>
+              <td>下发失败 → 保持待下发 / 已下发并记 API 日志；回调丢失 → 当前无定时兜底查询，评分可能长期为空</td>
+              <td><span class="tag tag-core">核心</span></td>
+            </tr>
+            <tr>
+              <td><b>AI 效果评分服务</b></td>
+              <td>按点赞 / 评论 / 阅读计算互动评分；规则模板管理</td>
+              <td>社区 → AI</td>
+              <td><code>POST api/v1/score</code><br><code>api/v1/templates</code>、<code>api/v1/rules/reload</code> 等<br>默认模板：<code>builtin-default</code></td>
+              <td>请求异常 → 效果评分留空 / 未获取；运营可在后台修正评分</td>
+              <td><span class="tag tag-imp">重要</span></td>
+            </tr>
+            <tr>
+              <td><b>会员中心 / CRM</b></td>
+              <td>按 mid 查 CRM 车辆卡；按 VIN 反查车系；回填关联手机号</td>
+              <td>社区 → 会员中心</td>
+              <td><code>GET api/member/crm-cards/{mid}</code><br><code>GET api/crm</code><br>配置：<code>member_url</code></td>
+              <td>查询失败 → VIN 降级为用户输入 / 不阻断报名；每日补全任务最多重试 90 次</td>
+              <td><span class="tag tag-imp">重要</span></td>
+            </tr>
+            <tr>
+              <td><b>活动 H5 / 门店二维码</b></td>
+              <td>用户扫码入口，透传门店编码、活动、平台</td>
+              <td>用户 → H5 → 社区</td>
+              <td>报名接口：<code>POST /api/v2/ai-post/activity/apply</code></td>
+              <td>入口异常 → 无法报名；二维码生成 / 分发不在本仓库</td>
+              <td><span class="tag tag-imp">重要</span></td>
+            </tr>
+            <tr>
+              <td><b>回调验签</b></td>
+              <td>校验 AI 评分回调来源合法性</td>
+              <td>AI → 社区</td>
+              <td>请求头 / 参数：<code>appid</code>、<code>timestamp</code>、<code>sign = md5(appid&amp;timestamp)</code></td>
+              <td>验签失败 → 回调被拒绝（500），评分状态无法推进</td>
+              <td><span class="tag tag-core">核心</span></td>
+            </tr>
+            <tr>
+              <td><b>队列服务</b></td>
+              <td>评分下发、回调后查询、异步导出</td>
+              <td>社区内部</td>
+              <td>默认队列 worker：<code>queue:work --queue=default</code>，失败重试 3 次</td>
+              <td>队列积压 / 失败 → 评分或导出延迟；后台可查看日志</td>
+              <td><span class="tag tag-imp">重要</span></td>
+            </tr>
+            <tr>
+              <td><b>定时调度</b></td>
+              <td>采集扫描、采集结果查询、VIN 每日补全</td>
+              <td>社区内部</td>
+              <td>采集：每 10 分钟；VIN 补全：每日 01:00</td>
+              <td>调度未运行 → 采集 / 评分不推进；需检查调度进程</td>
+              <td><span class="tag tag-core">核心</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note mt12">
+        <b>回调幂等：</b>同一批次号（<code>cycle_key</code>）重复回调只处理一次；已处理过的回调直接返回「已处理」。
+        <b>内容评分任务：</b>同一 <code>task_id</code> 重复提交时，AI 服务侧按幂等处理，返回已有结果。
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 10 ================= -->
+  <section id="sec-data">
+    <div class="sec-head">
+      <div class="sec-kicker"><span>10</span>数据模型</div>
+      <h2>核心表关系（简化）</h2>
+      <p class="sec-desc">产品只需记住四层：活动 → 报表 → 采集任务 → 评分记录；审核记录挂在报表 / 采集任务上。</p>
+    </div>
+
+    <div class="card">
+      <div class="erd">
+        <div class="entity">
+          <div class="head">creation_activity<em>活动</em></div>
+          <ul>
+            <li><b>activity_name</b> 活动名称</li>
+            <li><b>activity_type</b> 帖子类型</li>
+            <li><b>is_check_vin</b> 是否校验 VIN</li>
+            <li><b>review_rules</b> AI 审核要求</li>
+            <li><b>关联</b> 平台 / 允许车系</li>
+          </ul>
+        </div>
+        <div class="entity core">
+          <div class="head">creation_statement<em>报表</em></div>
+          <ul>
+            <li><b>user_id</b> 用户</li>
+            <li><b>dealer_code</b> 门店编码</li>
+            <li><b>activity_id / platform_id</b></li>
+            <li><b>vin / system_vin</b> 手动 / 系统 VIN</li>
+            <li><b>car_series_*</b> 车系</li>
+            <li><b>review_stage</b> 审核阶段</li>
+          </ul>
+        </div>
+        <div class="entity log">
+          <div class="head">creation_data_story_collect_log<em>采集任务</em></div>
+          <ul>
+            <li><b>statement_id</b> 报表 ID</li>
+            <li><b>path / site</b> 链接 / 站点</li>
+            <li><b>collect_task_id</b> 采集任务 ID</li>
+            <li><b>read/like/comment/forward</b> 互动</li>
+            <li><b>status</b> 采集状态</li>
+            <li><b>is_manual_input</b> 手动录入</li>
+          </ul>
+        </div>
+        <div class="entity score">
+          <div class="head">creation_data_story_score_log<em>评分记录</em></div>
+          <ul>
+            <li><b>collect_log_id</b> 采集任务 ID</li>
+            <li><b>statement_id</b> 报表 ID</li>
+            <li><b>cycle_key / task_id</b> 批次 / 任务</li>
+            <li><b>final_overall</b> 内容评分</li>
+            <li><b>effect_score</b> 互动评分</li>
+            <li><b>content_tags / hit_zero_score</b></li>
+            <li><b>stamp / stamp_img</b> 戳 / 戳图</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="grid-2 mt12">
+        <div>
+          <div class="rel"><b>活动</b><span class="line"></span><b>1 : N 报表</b></div>
+          <div class="rel"><b>报表</b><span class="line"></span><b>1 : N 采集任务</b></div>
+          <div class="rel"><b>采集任务</b><span class="line"></span><b>1 : 1 评分记录</b></div>
+        </div>
+        <div>
+          <div class="rel"><b>报表</b><span class="line"></span><b>1 : N 审核记录</b></div>
+          <div class="rel"><b>评分记录</b><span class="line"></span><b>1 : N API 请求日志</b></div>
+          <div class="rel"><b>报表</b><span class="line"></span><b>1 : N 评分修改记录</b></div>
+        </div>
+      </div>
+
+      <div class="grid-3 mt16">
+        <div class="kpi"><span>评分 API 日志</span><b>creation_data_story_score_api_log</b><small>记录下发、查询、回调的请求与响应，用于排查</small></div>
+        <div class="kpi"><span>审核记录</span><b>creation_statement_record</b><small>分级、说明、标签、积分、审核时间</small></div>
+        <div class="kpi"><span>修改记录</span><b>ai_creation_score_record / ai_effect_score_record</b><small>人工修正留痕；AI 内容评分自动记录</small></div>
+      </div>
+
+      <div class="note mt12">
+        <b>帖子的车型快照：</b>社区帖子表新增 <code>user_car_series</code>，发帖时保存用户当时的车型数据（JSON），
+        后续用户换车不会影响历史帖子；后台帖子列表与导出会展示该字段。它属于一店一码相关改动，但不参与评分链路。
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 11 ================= -->
+  <section id="sec-risk">
+    <div class="sec-head">
+      <div class="sec-kicker"><span>11</span>边界与待确认</div>
+      <h2>当前实现的边界，以及建议产品确认的问题</h2>
+      <p class="sec-desc">以下是代码层面的现状，不等同于最终产品规则；建议在下一版需求评审中逐条确认。</p>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <h3 class="red"><span class="bar"></span>现状边界（已实现行为）</h3>
+        <ul class="checklist risk">
+          <li><b>采集窗口有限：</b>只扫描计划采集时间在最近 3 天内的任务；超期任务不会自动重试，需要运营点「采集」。</li>
+          <li><b>采集成功才可审核：</b>审核按钮仅对采集成功记录开放；原型中「发布后 7 天可审核」未在后端强制。</li>
+          <li><b>手动录入不触发 AI 评分：</b>手动录入只补互动数据，不创建评分任务；此前采集失败的记录将没有 AI 评分。</li>
+          <li><b>修改链接会重置审核：</b>旧采集任务作废、审核阶段归零，但旧评分记录保留；列表默认展示最新一条评分。</li>
+          <li><b>评分状态 3 未使用：</b>表结构定义「下发失败」，当前代码未写入，失败时保留原状态并记录日志。</li>
+          <li><b>回调是评分查询的唯一触发：</b>若 AI 回调丢失，当前没有定时任务兜底查询评分详情。</li>
+          <li><b>门店编码可为空：</b>为空时后台展示「通用码」，无法归因到具体门店。</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3 class="amber"><span class="bar"></span>建议产品确认</h3>
+        <ul class="checklist">
+          <li>门店二维码的生成、分发、门店归属统计是否纳入本次活动范围？</li>
+          <li>采集超期未成功（超过 3 天）是否需要自动补偿、告警或批量重置？</li>
+          <li>手动录入互动数后，是否应触发一次 AI 评分（至少互动评分）？</li>
+          <li>用户多次修改报名链接后，报表与导出的「有效链接 / 有效评分」以哪一次为准？</li>
+          <li>AI 服务不可用或回调丢失时，是否需要兜底分、人工评分入口或定时补偿查询？</li>
+          <li>审核时限规则（发布后满 N 天）是否需要在后端强校验，还是继续由前端控制？</li>
+          <li>效果评分规则未覆盖时，前台应展示「0」还是「-」？列表、导出、审核弹窗需统一。</li>
+          <li>一店一码是否需要独立的积分发放 / 结算链路，还是仅登记基础积分与效果积分？</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card mt12">
+      <h3 class="blue"><span class="bar"></span>一页速查</h3>
+      <div class="grid-4">
+        <div class="kpi"><span>入口</span><b>门店码 → 活动 H5</b><small>透传 dealer_code</small></div>
+        <div class="kpi"><span>采集</span><b>T+8 天，每 10 分钟扫描</b><small>数说 4 平台 + 深演小红书</small></div>
+        <div class="kpi"><span>评分</span><b>内容 + 互动 = 综合</b><small>一店一码渠道独立</small></div>
+        <div class="kpi"><span>审核</span><b>基础 → 效果</b><small>采集成功才可审核</small></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="small">
+      <b>说明：</b>本页基于当前后端代码与接口文档梳理，用于产品沟通与流程对齐，不作为对外接口契约。
+      具体字段、状态与异常处理以最新代码和接口文档为准。
+      <br>
+      主要参考：<code>app/Console/Commands/DataStory/</code>、<code>app/Jobs/DataStory/</code>、
+      <code>app/Utils/Ai/</code>、<code>app/Http/Controllers/Admin/Creation/</code>、
+      <code>app/Http/Repositories/</code>、<code>docs/一店一码修改接口文档.html</code>。
+    </div>
+    <div class="small muted" style="text-align:right;">
+      一店一码 · 业务逻辑说明<br>
+      v1.0 · 2026-12-01
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
