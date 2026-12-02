@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>社区积分发放逻辑说明（产品版）</title>
+<style>
+  :root{
+    --ink:#12212f;
+    --ink-2:#2a3b4c;
+    --muted:#61748a;
+    --line:#e3eaf2;
+    --bg:#f4f7fb;
+    --card:#ffffff;
+    --blue:#0b5fff;
+    --blue-soft:#eaf1ff;
+    --orange:#f26419;
+    --orange-soft:#fff0e7;
+    --green:#0f9d63;
+    --green-soft:#e7f8f0;
+    --amber:#c47b00;
+    --amber-soft:#fff7e3;
+    --red:#d92d20;
+    --red-soft:#fdecea;
+    --navy:#0c1b2a;
+    --radius:16px;
+    --shadow:0 10px 30px rgba(18,33,47,.08);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",sans-serif;
+    font-size:15px;
+    line-height:1.72;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--blue);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code{
+    font-family:"SF Mono",Menlo,Consolas,monospace;
+    font-size:.86em;
+    background:#eef3fa;
+    border:1px solid #dfe8f3;
+    border-radius:6px;
+    padding:1px 5px;
+    color:#28425e;
+    word-break:break-all;
+  }
+  .hero{
+    position:relative;
+    overflow:hidden;
+    color:#fff;
+    background:
+      radial-gradient(900px 420px at 85% -10%, rgba(11,95,255,.55), transparent 60%),
+      radial-gradient(700px 380px at 10% 110%, rgba(242,100,25,.35), transparent 60%),
+      linear-gradient(135deg,#0b1624 0%,#12293f 55%,#0d2337 100%);
+  }
+  .hero::after{
+    content:"";
+    position:absolute;inset:0;
+    background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+    background-size:44px 44px;
+    mask-image:linear-gradient(to bottom,rgba(0,0,0,.85),transparent 85%);
+    pointer-events:none;
+  }
+  .hero-inner{
+    position:relative;z-index:1;
+    max-width:1180px;
+    margin:0 auto;
+    padding:56px 28px 30px;
+  }
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:12px;letter-spacing:.12em;
+    color:#9fc3ff;
+    text-transform:uppercase;
+    border:1px solid rgba(159,195,255,.35);
+    background:rgba(255,255,255,.06);
+    border-radius:999px;
+    padding:5px 12px;
+  }
+  h1{
+    font-size:clamp(30px,4.4vw,46px);
+    line-height:1.18;
+    margin:18px 0 12px;
+    letter-spacing:-.02em;
+    font-weight:700;
+  }
+  .hero .sub{
+    max-width:760px;
+    margin:0;
+    color:#c6d7e8;
+    font-size:16px;
+  }
+  .hero .meta{
+    margin-top:18px;
+    font-size:12.5px;
+    color:#8fa7be;
+  }
+  .hero-stats{
+    position:relative;z-index:1;
+    max-width:1180px;
+    margin:0 auto;
+    padding:0 28px 40px;
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:14px;
+  }
+  .stat{
+    background:rgba(255,255,255,.07);
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:14px;
+    padding:16px 18px;
+    backdrop-filter:blur(6px);
+  }
+  .stat b{
+    display:block;
+    font-size:22px;
+    line-height:1.3;
+    color:#fff;
+    font-weight:700;
+  }
+  .stat span{
+    display:block;
+    margin-top:4px;
+    font-size:12.5px;
+    color:#a9bfd4;
+  }
+  .toc{
+    position:sticky;top:0;z-index:50;
+    background:rgba(255,255,255,.92);
+    backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .toc-inner{
+    max-width:1180px;
+    margin:0 auto;
+    padding:10px 28px;
+    display:flex;
+    gap:6px;
+    overflow-x:auto;
+    scrollbar-width:none;
+  }
+  .toc-inner::-webkit-scrollbar{display:none}
+  .toc a{
+    flex:0 0 auto;
+    color:var(--ink-2);
+    font-size:13px;
+    padding:7px 12px;
+    border-radius:9px;
+    white-space:nowrap;
+  }
+  .toc a:hover{background:var(--blue-soft);color:var(--blue);text-decoration:none}
+  main{
+    max-width:1180px;
+    margin:0 auto;
+    padding:34px 28px 80px;
+  }
+  section{
+    margin-bottom:34px;
+    scroll-margin-top:72px;
+  }
+  .section-head{
+    display:flex;
+    align-items:baseline;
+    gap:12px;
+    margin-bottom:16px;
+  }
+  .section-head .no{
+    font-family:"SF Mono",Menlo,monospace;
+    font-size:13px;
+    color:var(--blue);
+    background:var(--blue-soft);
+    border-radius:8px;
+    padding:3px 9px;
+    font-weight:600;
+  }
+  h2{
+    font-size:23px;
+    margin:0;
+    letter-spacing:-.01em;
+  }
+  .section-head p{
+    margin:0;
+    color:var(--muted);
+    font-size:13px;
+  }
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:24px;
+  }
+  .cards{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:14px;
+  }
+  .mini{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:18px 20px;
+    box-shadow:0 4px 16px rgba(18,33,47,.05);
+  }
+  .mini h3{
+    margin:0 0 6px;
+    font-size:15px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .mini p{margin:0;color:var(--muted);font-size:13.5px}
+  .dot{
+    width:8px;height:8px;border-radius:50%;
+    background:var(--blue);
+    box-shadow:0 0 0 4px var(--blue-soft);
+    flex:0 0 auto;
+  }
+  .dot.orange{background:var(--orange);box-shadow:0 0 0 4px var(--orange-soft)}
+  .dot.green{background:var(--green);box-shadow:0 0 0 4px var(--green-soft)}
+  .dot.amber{background:var(--amber);box-shadow:0 0 0 4px var(--amber-soft)}
+  h3.sub-title{
+    font-size:16px;
+    margin:26px 0 10px;
+  }
+  h3.sub-title:first-child{margin-top:0}
+  .badge{
+    display:inline-block;
+    font-size:11.5px;
+    line-height:1.5;
+    padding:2px 8px;
+    border-radius:999px;
+    font-weight:600;
+    vertical-align:1px;
+    white-space:nowrap;
+  }
+  .b-blue{background:var(--blue-soft);color:var(--blue)}
+  .b-orange{background:var(--orange-soft);color:var(--orange)}
+  .b-green{background:var(--green-soft);color:var(--green)}
+  .b-amber{background:var(--amber-soft);color:var(--amber)}
+  .b-red{background:var(--red-soft);color:var(--red)}
+  .b-grey{background:#eef2f7;color:#54677b}
+  /* flow */
+  .flow{
+    display:flex;
+    flex-direction:column;
+    gap:0;
+  }
+  .node{
+    border:1px solid var(--line);
+    background:#fff;
+    border-radius:14px;
+    padding:15px 18px;
+    position:relative;
+  }
+  .node .node-top{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:4px;
+  }
+  .node .step{
+    font-family:"SF Mono",Menlo,monospace;
+    font-size:11px;
+    color:#fff;
+    background:var(--navy);
+    border-radius:6px;
+    padding:2px 7px;
+    letter-spacing:.04em;
+  }
+  .node h4{
+    margin:0;
+    font-size:14.5px;
+  }
+  .node p{
+    margin:0;
+    font-size:13px;
+    color:var(--muted);
+  }
+  .node.accent-nissan{border-left:4px solid var(--blue)}
+  .node.accent-venucia{border-left:4px solid var(--orange)}
+  .arrow{
+    align-self:center;
+    color:#9db0c4;
+    font-size:18px;
+    line-height:1;
+    padding:7px 0;
+    user-select:none;
+  }
+  .branch-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+    margin-top:2px;
+  }
+  .lane{
+    border-radius:16px;
+    padding:16px;
+    border:1px solid var(--line);
+    background:#fbfcfe;
+  }
+  .lane.nissan{background:linear-gradient(180deg,#f5f9ff,#fff 55%);border-color:#d8e6ff}
+  .lane.venucia{background:linear-gradient(180deg,#fff7f2,#fff 55%);border-color:#ffdfcd}
+  .lane-head{
+    display:flex;align-items:center;gap:8px;
+    font-weight:700;
+    font-size:14px;
+    margin-bottom:10px;
+  }
+  .lane.nissan .lane-head{color:var(--blue)}
+  .lane.venucia .lane-head{color:var(--orange)}
+  .lane .node{background:#fff;margin-bottom:0}
+  .lane .arrow{padding:5px 0;font-size:15px}
+  .note{
+    display:flex;
+    gap:10px;
+    background:var(--amber-soft);
+    border:1px solid #f3dfb0;
+    border-radius:12px;
+    padding:13px 16px;
+    color:#6b4d00;
+    font-size:13px;
+    margin-top:14px;
+  }
+  .note strong{color:#4d3700}
+  .note.red{background:var(--red-soft);border-color:#f6cfcb;color:#7a1d15}
+  .note.red strong{color:#5c120c}
+  .note.blue{background:var(--blue-soft);border-color:#cfdefc;color:#123a76}
+  .note .ico{flex:0 0 auto;font-weight:800}
+  /* tables */
+  .table-wrap{
+    overflow-x:auto;
+    border:1px solid var(--line);
+    border-radius:14px;
+    background:#fff;
+  }
+  table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:13px;
+    min-width:760px;
+  }
+  th,td{
+    text-align:left;
+    padding:11px 14px;
+    border-bottom:1px solid var(--line);
+    vertical-align:top;
+  }
+  th{
+    background:#f7f9fc;
+    color:#3a5068;
+    font-weight:650;
+    font-size:12.5px;
+    white-space:nowrap;
+  }
+  tr:last-child td{border-bottom:none}
+  td strong{color:var(--ink)}
+  tr.highlight td{background:#fbfdff}
+  tr.highlight td:first-child{box-shadow:inset 3px 0 0 var(--blue)}
+  .tag{
+    display:inline-block;
+    font-size:11px;
+    padding:1px 7px;
+    border-radius:6px;
+    background:#eef3fa;
+    color:#4b6076;
+    white-space:nowrap;
+  }
+  /* timeline */
+  .timeline{
+    position:relative;
+    padding-left:26px;
+  }
+  .timeline::before{
+    content:"";
+    position:absolute;
+    left:7px;top:6px;bottom:6px;
+    width:2px;
+    background:linear-gradient(var(--blue),var(--orange));
+    opacity:.35;
+  }
+  .tl-item{
+    position:relative;
+    padding:0 0 20px 10px;
+  }
+  .tl-item:last-child{padding-bottom:0}
+  .tl-item::before{
+    content:"";
+    position:absolute;
+    left:-24px;top:6px;
+    width:10px;height:10px;
+    border-radius:50%;
+    background:#fff;
+    border:2px solid var(--blue);
+  }
+  .tl-item.orange::before{border-color:var(--orange)}
+  .tl-item .tl-time{
+    font-family:"SF Mono",Menlo,monospace;
+    font-size:11.5px;
+    color:var(--blue);
+    font-weight:700;
+    letter-spacing:.02em;
+  }
+  .tl-item.orange .tl-time{color:var(--orange)}
+  .tl-item h4{margin:2px 0 3px;font-size:14.5px}
+  .tl-item p{margin:0;color:var(--muted);font-size:13.2px}
+  /* deps */
+  .dep-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:12px;
+  }
+  .dep{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:16px 18px;
+  }
+  .dep-top{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-bottom:6px;
+  }
+  .dep h4{margin:0;font-size:14px}
+  .dep p{margin:0;color:var(--muted);font-size:12.8px}
+  .dep .if{
+    margin-top:8px;
+    font-size:11.8px;
+    color:#40566d;
+    background:#f6f9fd;
+    border:1px dashed #d9e4f1;
+    border-radius:8px;
+    padding:7px 9px;
+    word-break:break-all;
+  }
+  .dep .if b{color:#2b4157}
+  /* risk */
+  .risk-list{display:flex;flex-direction:column;gap:10px}
+  .risk{
+    display:flex;
+    gap:14px;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:14px 16px;
+  }
+  .risk .lv{
+    flex:0 0 auto;
+    align-self:flex-start;
+    font-size:11px;
+    font-weight:700;
+    padding:2px 8px;
+    border-radius:6px;
+  }
+  .lv-high{background:var(--red-soft);color:var(--red)}
+  .lv-mid{background:var(--amber-soft);color:var(--amber)}
+  .lv-low{background:#eef2f7;color:#54677b}
+  .risk .body{min-width:0}
+  .risk h4{margin:0 0 3px;font-size:13.8px}
+  .risk p{margin:0;color:var(--muted);font-size:12.8px}
+  /* faq */
+  details{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:0 16px;
+    margin-bottom:9px;
+  }
+  details[open]{border-color:#cfdefc;box-shadow:0 4px 14px rgba(11,95,255,.06)}
+  summary{
+    cursor:pointer;
+    padding:13px 0;
+    font-weight:650;
+    font-size:14px;
+    list-style:none;
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+  }
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";color:var(--blue);font-weight:700}
+  details[open] summary::after{content:"–"}
+  details p{
+    margin:0 0 14px;
+    color:var(--muted);
+    font-size:13.2px;
+  }
+  .footer{
+    max-width:1180px;
+    margin:0 auto;
+    padding:0 28px 60px;
+    color:#8b9bad;
+    font-size:12px;
+    line-height:1.8;
+  }
+  .footer b{color:#5b6e82}
+  .kpi{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:12px;
+    margin-top:4px;
+  }
+  .kpi .cell{
+    background:#f7f9fc;
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:14px;
+    text-align:center;
+  }
+  .kpi .cell b{display:block;font-size:20px;color:var(--ink)}
+  .kpi .cell span{font-size:12px;color:var(--muted)}
+  @media (max-width:860px){
+    .hero-stats{grid-template-columns:repeat(2,1fr)}
+    .cards,.branch-grid,.dep-grid{grid-template-columns:1fr}
+    .kpi{grid-template-columns:repeat(2,1fr)}
+    main{padding:26px 16px 60px}
+    .hero-inner{padding:40px 18px 24px}
+    .hero-stats{padding:0 18px 32px}
+    .toc-inner{padding:8px 14px}
+    .card{padding:18px}
+  }
+  @media print{
+    body{background:#fff}
+    .toc{display:none}
+    .hero{background:#0d2337}
+    .card,.mini,.dep,.risk,details{box-shadow:none}
+    section{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow">东风日产社区 · 产品逻辑说明</div>
+    <h1>社区积分发放逻辑</h1>
+    <p class="sub">以「精选」为主线，梳理积分从哪里来、经过哪些系统、什么时候到账。面向产品经理，不需要研发背景也能读懂；文末附研发对接索引。</p>
+    <div class="meta">梳理依据：php-api 社区后端 + php-member-service 会员中台代码 · 更新于 2026-12-02</div>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><b>2 套</b><span>对客积分体系：日产会员积分 / 启辰小程序积分</span></div>
+    <div class="stat"><b>3 个</b><span>精选触发入口：内容管理、运营位、月度任务</span></div>
+    <div class="stat"><b>2 跳</b><span>日产积分接力：社区 → 会员中台 → 联友积分平台</span></div>
+    <div class="stat"><b>1 条</b><span>月度台账需运营导出后线下发放</span></div>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="toc-inner">
+    <a href="#summary">结论速览</a>
+    <a href="#systems">三套积分体系</a>
+    <a href="#selected">精选主流程</a>
+    <a href="#member-service">会员中台链路</a>
+    <a href="#monthly">月度结算</a>
+    <a href="#scenes">场景对照表</a>
+    <a href="#deps">外部依赖</a>
+    <a href="#risks">规则与风险</a>
+    <a href="#faq">产品 FAQ</a>
+    <a href="#appendix">代码索引</a>
+  </div>
+</nav>
+
+<main>
+
+  <section id="summary">
+    <div class="section-head">
+      <span class="no">01</span>
+      <h2>结论速览</h2>
+      <p>先看这四句话，再看细节</p>
+    </div>
+    <div class="cards">
+      <div class="mini">
+        <h3><span class="dot"></span>一次精选 = 三个动作 + 两跳接力</h3>
+        <p>运营设置精选后，系统同时做三件事：① 改内容状态并留痕；② 给作者发通知；③ 异步上报成长值与积分。日产积分还要经过「社区 → 会员中台 → 联友积分平台」两跳，社区侧成功只代表受理成功。</p>
+      </div>
+      <div class="mini">
+        <h3><span class="dot orange"></span>两个品牌，两套积分</h3>
+        <p>日产用户积分经会员中台进入日产会员积分账户，启辰用户积分进入启辰小程序积分平台。场景码、接口、到账规则都不同，不能混算。</p>
+      </div>
+      <div class="mini">
+        <h3><span class="dot green"></span>实时积分 ≠ 月度奖励</h3>
+        <p>精选当下的积分按次实时上报；启辰创作者还有「当月精选数达标」的阶梯任务奖励，次月月初批量结算。两者是两笔，可叠加。</p>
+      </div>
+      <div class="mini">
+        <h3><span class="dot amber"></span>台账不等于已到账</h3>
+        <p>月度创作任务在代码里只生成奖励台账并提供导出，没有自动调用积分接口。实际发放依赖运营导出后线下批量操作或与积分平台对账。</p>
+      </div>
+    </div>
+    <div class="note blue">
+      <span class="ico">i</span>
+      <div><strong>口径提醒：</strong>本仓库只负责「触发」和「上报」，精选/点赞等场景具体发多少积分，由会员中心或启辰积分平台按场景码后台配置决定，社区代码里不存金额。</div>
+    </div>
+  </section>
+
+  <section id="systems">
+    <div class="section-head">
+      <span class="no">02</span>
+      <h2>三套积分体系</h2>
+      <p>先分清「哪个积分」，后面才不会算错账</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>积分体系</th>
+            <th>归属平台</th>
+            <th>用户看到的地方</th>
+            <th>发放方式</th>
+            <th>典型场景</th>
+            <th>社区侧角色</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="highlight">
+            <td><strong>日产会员积分</strong><br><span class="tag">brand=1</span></td>
+            <td>日产会员中台<br>（php-member-service）<br>→ 联友积分平台</td>
+            <td>日产 App / 会员中心积分账户</td>
+            <td>社区调会员中台受理；中台异步调联友发放，回调或主动查询闭环</td>
+            <td>点赞、评论、关注、入圈、发帖、提问、精选、浏览、分享</td>
+            <td>调用 <code>point/api/report</code>，只拿到“受理成功”</td>
+          </tr>
+          <tr>
+            <td><strong>启辰小程序积分</strong><br><span class="tag">brand=2</span></td>
+            <td>启辰积分平台<br>（inter_fun）</td>
+            <td>启辰小程序「我的积分」</td>
+            <td>实时 HTTP 上报，失败落日志</td>
+            <td>关注、评论、关注人、提问、发帖、精选、回答被采纳、每日阅读</td>
+            <td>调用 <code>sendTaskPointReport</code>，先查会员卡</td>
+          </tr>
+          <tr>
+            <td><strong>社区站内积分 / 钱包</strong></td>
+            <td>社区自身</td>
+            <td>社区商城、发帖付费、签到</td>
+            <td>签到发放、运营充值</td>
+            <td>签到、圈子发帖、商城消费、运营补偿</td>
+            <td>写站内账户；与上面两套积分<strong>不互通</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note blue" style="margin-top:14px">
+      <span class="ico">i</span>
+      <div><strong>两跳提醒：</strong>日产积分不是社区直接发给用户。社区先把「行为」交给会员中台，会员中台再转给联友积分平台发放。因此「社区上报成功」和「用户积分到账」是两个不同的状态，详见 04 节。</div>
+    </div>
+    <div class="note">
+      <span class="ico">!</span>
+      <div><strong>产品注意：</strong>「月度创作任务奖励台账」也属于社区侧数据，但它记录的是应发积分，不等于用户会员账户已到账。对账时要区分「台账」「会员积分」「站内钱包」三个口径。</div>
+    </div>
+  </section>
+
+  <section id="selected">
+    <div class="section-head">
+      <span class="no">03</span>
+      <h2>精选主流程</h2>
+      <p>从运营点击「精选」到用户积分到账</p>
+    </div>
+
+    <div class="card">
+      <div class="flow">
+        <div class="node">
+          <div class="node-top"><span class="step">STEP 1</span><h4>运营设置精选</h4></div>
+          <p>社区内容管理后台把内容等级设为最高档（精选）；运营位也有独立的精选入口。只有「精选」这一档才触发积分，1–4 档不触发。</p>
+        </div>
+        <div class="arrow">↓</div>
+
+        <div class="node">
+          <div class="node-top"><span class="step">STEP 2</span><h4>内容状态落库 + 审核留痕</h4></div>
+          <p>写入精选时间与操作人，记录一条精选审核日志。<strong>取消精选只清空状态，不会扣回已发积分。</strong></p>
+        </div>
+        <div class="arrow">↓</div>
+
+        <div class="node">
+          <div class="node-top"><span class="step">STEP 3</span><h4>用户触达与业务联动</h4></div>
+          <p>App 推送「内容被官方推荐」+ 数营站内信；合伙人任务达标计数 +1；内容等级≥4 时同步汽车之家；命中营销组件时记一次「帖子获得精选」触点。</p>
+        </div>
+        <div class="arrow">↓</div>
+
+        <div class="node">
+          <div class="node-top"><span class="step">STEP 4</span><h4>按品牌分流，决定发什么</h4></div>
+          <p>同一篇内容，日产和启辰走不同的场景码；启辰还会区分「说说」和「文章」。</p>
+        </div>
+        <div class="branch-grid" style="margin-top:14px">
+          <div class="lane nissan">
+            <div class="lane-head"><span class="dot"></span>日产用户（brand=1）</div>
+            <div class="node accent-nissan">
+              <h4>成长值 112</h4>
+              <p>场景码 <code>SCENE010018</code>，所有精选都发。</p>
+            </div>
+            <div class="arrow">↓</div>
+            <div class="node accent-nissan">
+              <h4>积分 306</h4>
+              <p>场景码 <code>NSCENXJ4W57UE04G94879</code>。仅内容管理入口、且用户为<strong>保客/新车主</strong>时发；潜客不发。拥有官方身份勋章的用户不发。</p>
+            </div>
+          </div>
+          <div class="lane venucia">
+            <div class="lane-head"><span class="dot orange"></span>启辰用户（brand=2）</div>
+            <div class="node accent-venucia">
+              <h4>说说 137 / 文章 138</h4>
+              <p>同一个场景码<strong>同时触发成长值和积分</strong>：说说 <code>V-JXSS</code>，文章 <code>V-JXWZ</code>。</p>
+            </div>
+            <div class="arrow">↓</div>
+            <div class="node accent-venucia">
+              <h4>先查卡，再发积分</h4>
+              <p>优先用绑车 VIN 查保客卡；查不到再用手机号查潜客卡。两者都查不到则本次不发，记录「暂无查询到用户当前卡」。</p>
+            </div>
+          </div>
+        </div>
+        <div class="arrow">↓</div>
+
+        <div class="node">
+          <div class="node-top"><span class="step">STEP 5</span><h4>异步队列执行上报</h4></div>
+          <p>以上动作进入用户上报队列，依次做：积分总开关校验 → 用户身份校验（是否封禁、是否有会员标识）→ 2 秒防重复 → 同一内容同一场景是否已发过。全部通过才调用外部积分接口。</p>
+        </div>
+        <div class="arrow">↓</div>
+
+        <div class="node">
+          <div class="node-top"><span class="step">STEP 6</span><h4>外部接口返回结果（社区段结束）</h4></div>
+          <p>日产：会员中台返回 <code>code = 10000</code>，只代表<strong>任务已受理</strong>；后续由会员中台异步发放，详见 04 节。启辰：积分平台返回 <code>status = 200</code> 视为成功。两端失败都会记录原因，社区侧<strong>不会自动重试</strong>。</p>
+        </div>
+      </div>
+
+      <div class="note red" style="margin-top:18px">
+        <span class="ico">!</span>
+        <div><strong>已发现入口差异：</strong>「内容管理」入口会按品牌分流，并做潜客过滤；「运营位」入口固定按日产口径上报（成长值 112 + 积分 306），没有潜客过滤，也没有启辰 137/138 分流。也就是说，启辰内容从运营位精选时，积分/成长值可能完全不上报。建议产品确认运营位是否需要支持启辰。</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="member-service">
+    <div class="section-head">
+      <span class="no">04</span>
+      <h2>会员中台链路：php-member-service</h2>
+      <p>社区只调用一个接口，后面由会员中台接力到联友积分平台</p>
+    </div>
+
+    <div class="card">
+      <div class="flow">
+        <div class="node accent-nissan">
+          <div class="node-top"><span class="step">A</span><h4>社区发起上报</h4></div>
+          <p>社区调用 <code>POST {member_url}point/api/report</code>，携带会员 ID、业务流水号、系统编码、场景码、渠道和备注。社区<strong>不传积分金额</strong>，也不传业务回调地址。</p>
+        </div>
+        <div class="arrow">↓</div>
+
+        <div class="node">
+          <div class="node-top"><span class="step">B</span><h4>会员中台受理与校验</h4></div>
+          <p>校验会员是否存在、业务流水号是否唯一、渠道是否合法；同一流水号加 10 秒 Redis 锁，防止并发重复。校验通过后生成一条「待上报」记录，立即返回 <code>code = 10000 任务接收成功</code>。</p>
+        </div>
+        <div class="arrow">↓</div>
+
+        <div class="node">
+          <div class="node-top"><span class="step">C</span><h4>匹配会员卡与积分类型</h4></div>
+          <p>App 渠道：实时调 OneId 服务取用户当前卡（卡号、VIN、卡类型）。小程序渠道：取会员默认卡；若为保客卡，再调 DCRM 补 VIN。积分类型固定为「厂家附加积分」。</p>
+        </div>
+        <div class="arrow">↓</div>
+
+        <div class="node">
+          <div class="node-top"><span class="step">D</span><h4>异步队列 + 签名后发给联友</h4></div>
+          <p>队列任务组装联友参数（oneid、场景码、请求 ID、回调地址、卡号、卡类型、VIN 等），按参数名排序后做 RSA-SHA256 签名，调用联友「积分加密上报」接口。</p>
+        </div>
+        <div class="arrow">↓</div>
+
+        <div class="node">
+          <div class="node-top"><span class="step">E</span><h4>联友发放 + 回调 / 主动查询</h4></div>
+          <p>联友异步回调会员中台，用 requestId 关联原记录并写入发放日志；若 10–30 分钟内没收到回调，定时任务每 10 分钟扫描一次，转主动查询联友的发放结果。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="cards" style="margin-top:14px">
+      <div class="card">
+        <h3 class="sub-title">社区实际传给会员中台的参数</h3>
+        <div class="table-wrap" style="border-radius:10px">
+          <table style="min-width:0">
+            <thead>
+              <tr><th>参数</th><th>社区实际值</th><th>作用</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>member_id</td><td>社区用户 mid</td><td>会员中台会员主键</td></tr>
+              <tr><td>ext_serial_number</td><td>每次上报新生成的 UUID</td><td>业务流水号，唯一索引；重复会被拒</td></tr>
+              <tr><td>system_code</td><td><code>community_sys</code></td><td>标识来源系统</td></tr>
+              <tr><td>scene_code</td><td>如 <code>NSCENXJ4W57UE04G94879</code></td><td>决定发多少分（分值在联友侧配置）</td></tr>
+              <tr><td>report_type</td><td><code>1</code></td><td>1 = 发放</td></tr>
+              <tr><td>channel</td><td><code>N_APP_001</code> / <code>N_SR_002</code></td><td>App / 小程序，决定查卡方式</td></tr>
+              <tr><td>remark</td><td>可空；启辰新能源专区精选会带备注</td><td>备注</td></tr>
+              <tr><td>system_callback</td><td><strong>社区未传</strong></td><td>会员中台不会回调社区</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="sub-title">会员中台的处理状态</h3>
+        <div class="table-wrap" style="border-radius:10px">
+          <table style="min-width:0">
+            <thead>
+              <tr><th>状态</th><th>含义</th><th>产品解读</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>0</td><td>待处理</td><td>已受理，等待队列执行</td></tr>
+              <tr><td>1</td><td>已上报待回调</td><td>联友已收到请求，等待异步回调（最常见中间态）</td></tr>
+              <tr><td>2</td><td>等待回调超时待主动查询</td><td>模型里定义的状态；当前巡检实际直接扫描状态 1</td></tr>
+              <tr><td>3</td><td>主动查询发生异常</td><td>需要人工介入查看</td></tr>
+              <tr><td>4</td><td>处理成功</td><td>收到回调或查询成功；是否真正发放成功还要看发放日志</td></tr>
+              <tr><td>5</td><td>处理失败</td><td>联友返回非 200 / result≠1，或请求异常；不会自动重试</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h3 class="sub-title">常见受理失败码（社区会收到的返回）</h3>
+      <p style="margin:0 0 10px;color:var(--muted);font-size:13px">这些错误发生在「受理」阶段，社区会记为上报失败；用户积分不会进入发放流程。</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        <span class="badge b-red">10001 业务流水号重复（并发兜底）</span>
+        <span class="badge b-red">10004 会员不存在</span>
+        <span class="badge b-red">10005 会员未绑定 oneid</span>
+        <span class="badge b-red">10006 未设置默认会员卡</span>
+        <span class="badge b-red">10008 App 查卡异常</span>
+        <span class="badge b-red">10009 App 未绑定会员卡</span>
+        <span class="badge b-amber">10013 同一笔正在处理中</span>
+        <span class="badge b-amber">10422 参数校验不通过（含会员不存在、流水号已存在）</span>
+        <span class="badge b-grey">10000 任务接收成功（≠ 已发放）</span>
+      </div>
+    </div>
+
+    <div class="note blue" style="margin-top:14px">
+      <span class="ico">i</span>
+      <div><strong>排查入口：</strong>会员中台提供 <code>GET point/api/query-report</code>，用「业务流水号 + 系统编码 + 上报类型」查询单笔上报及联友返回结果；后台另有积分日报表（<code>point/api/admin/report</code>）可按会员、卡号、时间统计发放与扣除。</div>
+    </div>
+    <div class="note blue" style="margin-top:10px">
+      <span class="ico">i</span>
+      <div><strong>正确理解“成功”：</strong>社区侧的 <code>code = 10000</code> 只代表会员中台已受理。真正到账要看会员中台的最终状态：收到联友回调或主动查询成功后，状态才会变为 4；而状态 4 也只代表“回调处理完成”，发放成功与否还要看发放日志里的执行状态（3 成功 / 4 失败 / 9 异常）。</div>
+    </div>
+    <div class="note red" style="margin-top:10px">
+      <span class="ico">!</span>
+      <div><strong>跨系统幂等风险：</strong>社区每次上报都会生成新的 UUID 作为业务流水号。如果第一次实际已发放、但社区因超时记为失败并重试，会员中台会把重试当成一笔新业务，存在重复发分风险。建议后续统一使用同一幂等键，或在会员中台按「用户 + 场景 + 内容 ID」做二次去重。</div>
+    </div>
+  </section>
+
+  <section id="monthly">
+    <div class="section-head">
+      <span class="no">05</span>
+      <h2>月度创作任务结算</h2>
+      <p>启辰创作者「上月精选数/互动数/粉丝数达标」的奖励怎么算</p>
+    </div>
+    <div class="cards" style="grid-template-columns:1.15fr .85fr">
+      <div class="card">
+        <h3 class="sub-title">每月 1 日的两条定时任务</h3>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-time">每月 1 日 09:00</div>
+            <h4>同步上月数据</h4>
+            <p>从启辰社区数据接口拉取每位创作者的<strong>精选数、互动任务数、粉丝数</strong>，写入本地月度统计表（按 oneid + 年月，品牌固定启辰）。粉丝数据逐页拉取，精选/互动按游标分页递归拉取。</p>
+          </div>
+          <div class="tl-item">
+            <div class="tl-time">每月 1 日 09:30</div>
+            <h4>按阶梯配置结算</h4>
+            <p>读取上月的任务配置（精选/互动/粉丝各自是否开启、每档目标值与奖励积分），逐人比对月度统计：达到哪一档，就生成对应奖励台账记录。</p>
+          </div>
+          <div class="tl-item orange">
+            <div class="tl-time">结算之后</div>
+            <h4>后台查看与导出</h4>
+            <p>运营在「启辰积分奖励列表」查看结果并导出 CSV。代码中<strong>没有</strong>继续调用启辰积分接口的动作，需按台账线下发放或与启辰侧对账。</p>
+          </div>
+        </div>
+        <div class="note" style="margin-top:16px">
+          <span class="ico">!</span>
+          <div><strong>顺序依赖：</strong>09:00 同步失败或数据缺失，09:30 就会按「不达标」结算，整月奖励可能漏发。建议运营在每月 1 日上午核对同步日志后再确认结算结果。</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="sub-title">奖励台账长什么样</h3>
+        <div class="table-wrap" style="border-radius:10px">
+          <table style="min-width:0">
+            <thead>
+              <tr><th>字段</th><th>说明</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>oneid</td><td>启辰用户唯一标识（不是社区 user_id）</td></tr>
+              <tr><td>年月</td><td>结算所属月份（上月）</td></tr>
+              <tr><td>奖励类型</td><td>1 精选帖 / 2 互动任务 / 3 粉丝量</td></tr>
+              <tr><td>达标量</td><td>该档要求的目标值</td></tr>
+              <tr><td>奖励积分</td><td>该档配置的积分值</td></tr>
+              <tr><td>用户资料</td><td>会员卡号、VIN、昵称、手机、车系、专营店</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note red" style="margin-top:14px">
+          <span class="ico">!</span>
+          <div><strong>数据风险（建议研发修复）：</strong>互动任务结算在匹配已有台账时使用了「粉丝量」的类型值，写入时却用「互动任务」类型值，可能导致同一用户同月互动奖励重复生成，甚至覆盖粉丝奖励记录。产品侧对账时如发现互动/粉丝条目异常，请优先排查这里。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h3 class="sub-title">对照：日产合伙人月度任务</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>维度</th><th>日产（brand=1）</th><th>启辰（brand=2）</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>统计时点</td><td>月初 00:40 精华帖 / 01:30 互动 / 02:30 粉丝</td><td>月初 09:00 同步、09:30 结算</td></tr>
+            <tr><td>数据来源</td><td>社区本地数据库</td><td>启辰社区数据接口（外部）</td></tr>
+            <tr><td>用户标识</td><td>社区 user_id（关联合伙人表）</td><td>oneid</td></tr>
+            <tr><td>奖励落库</td><td><code>partner_task_reward_log</code></td><td><code>partner_task_integral_reward</code></td></tr>
+            <tr><td>后续动作</td><td>通知合伙人系统「创作达标」；后台导出后运营充值站内积分</td><td>后台导出奖励台账，线下发放/对账</td></tr>
+            <tr><td>是否自动发积分</td><td>否，台账 + 人工充值</td><td>否，台账 + 人工发放</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="scenes">
+    <div class="section-head">
+      <span class="no">06</span>
+      <h2>全量场景对照表</h2>
+      <p>用户做什么，两个品牌分别发什么</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>用户行为</th>
+            <th>日产成长值</th>
+            <th>日产积分</th>
+            <th>启辰成长值</th>
+            <th>启辰积分</th>
+            <th>关键条件 / 备注</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>点赞</td><td>101</td><td>301</td><td>101</td><td>—</td><td>启辰点赞只发成长值 + 勋章</td></tr>
+          <tr><td>评论他人</td><td>106</td><td>302</td><td>106</td><td>106 <span class="tag">V-FPL</span></td><td>—</td></tr>
+          <tr><td>关注用户</td><td>107</td><td>303</td><td>107</td><td>107 <span class="tag">V-GZYH</span></td><td>被关注方粉丝数达标另有 110</td></tr>
+          <tr><td>加入圈子</td><td>105</td><td>304</td><td>105</td><td>105 <span class="tag">V-SCJRQZ</span></td><td>入圈审核通过后触发</td></tr>
+          <tr><td>发帖 / 发文章</td><td>109</td><td>305</td><td>文章 109 / 说说 136</td><td>109 <span class="tag">V-FBWZ</span> / 136 <span class="tag">V-FBSS</span></td><td>日产积分 305 门槛：≥3 图、≥50 字、带话题、AI 判定有信息量</td></tr>
+          <tr><td>提问</td><td>108</td><td>305</td><td>108</td><td>108 <span class="tag">V-SCTW</span></td><td>—</td></tr>
+          <tr class="highlight"><td><strong>被精选</strong></td><td><strong>112</strong></td><td><strong>306</strong></td><td><strong>说说 137 / 文章 138</strong></td><td><strong>V-JXSS / V-JXWZ</strong></td><td>日产积分仅内容管理入口 + 保客/新车主；官方身份用户不发</td></tr>
+          <tr><td>回答被采纳</td><td>—</td><td>—</td><td>139</td><td>139 <span class="tag">V-HDCN</span></td><td>启辰问答专属</td></tr>
+          <tr><td>每日阅读 5 篇</td><td>—</td><td>—</td><td>140</td><td>140 <span class="tag">V-MRYD5PWZ</span></td><td>每篇停留 ≥5 秒</td></tr>
+          <tr><td>浏览广场 / N7 / 指定帖 / 首次发帖</td><td>113–117</td><td>307–311</td><td>—</td><td>—</td><td>先校验 CDP 人群包，命中才发</td></tr>
+          <tr><td>订单 / 心愿单 / 试驾分享</td><td>118–120</td><td>312–314</td><td>—</td><td>—</td><td>先校验 CDP 人群包，命中才发</td></tr>
+          <tr><td>每日签到</td><td>—</td><td>—</td><td>—</td><td>—</td><td>发的是社区站内钱包积分，不是会员积分</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note" style="margin-top:12px">
+      <span class="ico">i</span>
+      <div><strong>读表方法：</strong>表中数字是「场景代号」，不是积分数。代号对应的实际分值在会员中心/启辰积分平台后台配置；「—」表示该品牌该场景不走这条通道。</div>
+    </div>
+  </section>
+
+  <section id="deps">
+    <div class="section-head">
+      <span class="no">07</span>
+      <h2>外部依赖</h2>
+      <p>积分要发出去，必须经过这些系统</p>
+    </div>
+    <div class="dep-grid">
+      <div class="dep">
+        <div class="dep-top"><h4>日产会员中台（php-member-service）</h4><span class="badge b-blue">出站 · 实时受理</span></div>
+        <p>日产积分的受理中台。返回 10000 只代表任务接收成功，最终由联友积分平台发放。</p>
+        <div class="if"><b>接口：</b><code>POST {member_url}point/api/report</code> · 传 member_id、scene_code、渠道</div>
+      </div>
+      <div class="dep">
+        <div class="dep-top"><h4>联友积分平台</h4><span class="badge b-blue">会员中台出站 · 异步</span></div>
+        <p>积分真正入账的平台。会员中台用 RSA-SHA256 签名调用，联友回调或主动查询返回发放结果。</p>
+        <div class="if"><b>接口：</b><code>rest/busiplat-member-reward-service/cryptopoint/memberPointsRechargetRequest</code><br><b>查询：</b><code>pointsrecharge/memberPointsRechargeQuery</code></div>
+      </div>
+      <div class="dep">
+        <div class="dep-top"><h4>OneId 服务</h4><span class="badge b-grey">会员中台内部 · 实时</span></div>
+        <p>App 渠道上报时查询用户当前会员卡、VIN 和卡类型；查询失败会导致受理失败。</p>
+        <div class="if"><b>接口：</b><code>rest/ly-mp-vmsp-feedback-service/vmsp/member/info</code></div>
+      </div>
+      <div class="dep">
+        <div class="dep-top"><h4>日产 Ariya 通知</h4><span class="badge b-grey">会员中台出站 · 异步</span></div>
+        <p>积分发放成功或失败后通知日产侧，属于结果同步，不改变发放结果。</p>
+        <div class="if"><b>接口：</b><code>wxmp-msg-service/integral/nissan</code></div>
+      </div>
+      <div class="dep">
+        <div class="dep-top"><h4>启辰积分平台</h4><span class="badge b-orange">出站 · 实时</span></div>
+        <p>启辰小程序积分的入账通道，需要 MD5 签名。返回 status=200 才算成功。</p>
+        <div class="if"><b>接口：</b><code>POST {inter_fun}/apidesign/Tool_Data/sendTaskPointReport</code></div>
+      </div>
+      <div class="dep">
+        <div class="dep-top"><h4>启辰社区数据接口</h4><span class="badge b-orange">入站 · 月度</span></div>
+        <p>提供创作者上月精选数、互动数、粉丝数，是月度结算的唯一数据源。</p>
+        <div class="if"><b>接口：</b><code>ly.dfv.thirdpart.moments.personal.data.count</code><br><code>ly.dfv.thirdpart.fanandatt.partnerfancountlist</code></div>
+      </div>
+      <div class="dep">
+        <div class="dep-top"><h4>启辰用户/车辆认证</h4><span class="badge b-orange">出站 · 实时</span></div>
+        <p>查用户当前绑定的车辆 VIN，用于判断保客身份。</p>
+        <div class="if"><b>接口：</b><code>ly/platform/user/carListByOneId</code></div>
+      </div>
+      <div class="dep">
+        <div class="dep-top"><h4>DCRM 会员卡查询</h4><span class="badge b-blue">出站 · 实时</span></div>
+        <p>用 VIN 查保客卡，或用手机号查潜客卡。查不到卡就无法发启辰积分。</p>
+        <div class="if"><b>接口：</b><code>proxy/dcrm</code> · QueryMemberInfo / QueryClueMemberInfo</div>
+      </div>
+      <div class="dep">
+        <div class="dep-top"><h4>合伙人系统（数营）</h4><span class="badge b-grey">出站 · 异步</span></div>
+        <p>接收「创作达标」「创作/口碑/推荐积分」通知，用于合伙人侧权益同步。</p>
+        <div class="if"><b>接口：</b><code>partner/api/notify/user-data-gather/</code></div>
+      </div>
+      <div class="dep">
+        <div class="dep-top"><h4>成长值网关</h4><span class="badge b-grey">出站 · 异步</span></div>
+        <p>成长值与精选通知链路共用网关；成长值失败不影响积分。</p>
+        <div class="if"><b>接口：</b><code>send/growth-value</code> / <code>venucia/send/growth-value</code></div>
+      </div>
+      <div class="dep">
+        <div class="dep-top"><h4>App Push / 数营站内信</h4><span class="badge b-grey">出站 · 异步</span></div>
+        <p>精选后给作者推送 App 消息和站内信，属于通知，不参与积分计算。</p>
+        <div class="if"><b>模板：</b>帖子精选 20210704 / 动态精选 20210705 / 启辰 20241004、20241005</div>
+      </div>
+      <div class="dep">
+        <div class="dep-top"><h4>汽车之家</h4><span class="badge b-grey">出站 · 异步</span></div>
+        <p>内容等级≥4（含精选）时触发同步，属于内容分发，不参与积分。</p>
+        <div class="if"><b>任务：</b><code>FeedSyncPostJob → autohome</code></div>
+      </div>
+      <div class="dep">
+        <div class="dep-top"><h4>CDP 人群包</h4><span class="badge b-grey">出站 · 实时</span></div>
+        <p>浏览/分享类积分任务的前置资格校验，不在人群包内则不发分。</p>
+        <div class="if"><b>接口：</b><code>ly/mgs/task/checktasklabel</code></div>
+      </div>
+    </div>
+    <div class="note red" style="margin-top:14px">
+      <span class="ico">!</span>
+      <div><strong>失败处理现状：</strong>社区侧对外部接口失败只写状态和日志，不自动重试；会员中台对联友上报失败也不重试，仅在“已上报但超时未回调”时做主动查询兜底。如果产品要求「必达」，需要单独立项补失败重推机制，并明确由社区还是会员中台负责。</div>
+    </div>
+  </section>
+
+  <section id="risks">
+    <div class="section-head">
+      <span class="no">08</span>
+      <h2>规则、边界与风险</h2>
+      <p>产品评审和答疑时最容易被问到的地方</p>
+    </div>
+    <div class="risk-list">
+      <div class="risk">
+        <span class="lv lv-high">高</span>
+        <div class="body">
+          <h4>社区“上报成功”不等于用户到账</h4>
+          <p>日产积分要经过社区 → 会员中台 → 联友积分平台两跳。社区收到的 10000 只是会员中台的受理回执；联友真正发放成功后，会员中台状态才会闭环。答疑和对账时不能用社区日志的“成功”直接回答用户。</p>
+        </div>
+      </div>
+      <div class="risk">
+        <span class="lv lv-high">高</span>
+        <div class="body">
+          <h4>会员中台失败不自动重试</h4>
+          <p>会员中台的队列任务明确“无论成功失败均不回滚、不重试”。联友返回失败或请求异常时只置为失败状态；超时未回调只做主动查询兜底。状态 3/5 的记录需要研发或运营人工补报。</p>
+        </div>
+      </div>
+      <div class="risk">
+        <span class="lv lv-mid">中</span>
+        <div class="body">
+          <h4>跨系统幂等键不一致，存在重复发分风险</h4>
+          <p>社区每次上报都会生成新的 UUID 作为业务流水号，会员中台只按流水号判重。若首次实际已发放、社区因超时记为失败后重试，会员中台会当成新业务再发一次。建议统一幂等键，或在会员中台补充「用户 + 场景 + 内容」维度去重。</p>
+        </div>
+      </div>
+      <div class="risk">
+        <span class="lv lv-mid">中</span>
+        <div class="body">
+          <h4>回调地址与“状态 4”口径需核对</h4>
+          <p>联友回调地址取会员中台的 <code>POINT_REPORT_CALLBACK_URL</code> 配置，需确保线上指向 <code>/point/api/callback</code>，否则回调永远进不来，只能依赖超时主动查询。另外状态 4 表示“回调处理完成”，发放成功与否要看发放日志的执行状态（3 成功 / 4 失败 / 9 异常）。</p>
+        </div>
+      </div>
+      <div class="risk">
+        <span class="lv lv-high">高</span>
+        <div class="body">
+          <h4>月度奖励台账不会自动发放</h4>
+          <p>日产、启辰的月度创作任务奖励都只落台账，后台提供列表和导出，没有自动调用积分接口。若不安排人工发放，用户侧看到的就是「达标了但没到账」。</p>
+        </div>
+      </div>
+      <div class="risk">
+        <span class="lv lv-high">高</span>
+        <div class="body">
+          <h4>启辰互动任务结算存在类型键错配</h4>
+          <p>互动任务在匹配台账时用了粉丝量的类型值，写入时又改成互动任务。可能导致互动奖励重复生成、或覆盖同用户同月的粉丝奖励。建议研发修复后再做一次历史数据核对。</p>
+        </div>
+      </div>
+      <div class="risk">
+        <span class="lv lv-mid">中</span>
+        <div class="body">
+          <h4>运营位精选入口不区分品牌</h4>
+          <p>运营位入口固定上报日产口径（112 + 306），没有潜客过滤，也没有启辰 137/138 分流。日产潜客可能因此拿到 306；启辰内容经该入口可能完全不发积分。</p>
+        </div>
+      </div>
+      <div class="risk">
+        <span class="lv lv-mid">中</span>
+        <div class="body">
+          <h4>启辰精选积分依赖查卡成功</h4>
+          <p>先查绑车 VIN 对应保客卡，再退化为手机号查潜客卡。两类卡都查不到时，本次积分不发。用户未绑车、手机号不一致、DCRM 异常都会造成漏发。</p>
+        </div>
+      </div>
+      <div class="risk">
+        <span class="lv lv-mid">中</span>
+        <div class="body">
+          <h4>官方身份用户被整体拦截</h4>
+          <p>持有官方身份勋章的用户，所有积分类型（≥300）都不上报。这是有意规则，但精选内容如果来自官方账号，作者不会获得积分，需要提前和运营对齐。</p>
+        </div>
+      </div>
+      <div class="risk">
+        <span class="lv lv-low">低</span>
+        <div class="body">
+          <h4>重复精选不重复发，取消不扣回</h4>
+          <p>去重维度是「用户 + 场景 + 内容 ID」，同一篇内容同一场景只发一次；取消精选只清空状态，不会扣回。失败记录允许重新上报。</p>
+        </div>
+      </div>
+      <div class="risk">
+        <span class="lv lv-low">低</span>
+        <div class="body">
+          <h4>2 秒防抖只防连点</h4>
+          <p>同一用户同一场景同一内容在 2 秒内重复触发会被丢弃，但跨秒的重复仍要靠「已发过」去重兜底。</p>
+        </div>
+      </div>
+      <div class="risk">
+        <span class="lv lv-low">低</span>
+        <div class="body">
+          <h4>启辰 306 场景码未配置</h4>
+          <p>内容管理入口对启辰也会派发 306，但启辰积分场景配置里没有 306，实际不会发分，启辰积分依赖 137/138。属于配置不一致，建议清理避免误读。</p>
+        </div>
+      </div>
+      <div class="risk">
+        <span class="lv lv-low">低</span>
+        <div class="body">
+          <h4>月初任务时间撞车</h4>
+          <p>启辰月榜和粉丝任务都安排在 02:30；同步与结算相隔 30 分钟。任务排队或接口慢时可能互相影响，建议观察每月 1 日的执行日志。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="section-head">
+      <span class="no">09</span>
+      <h2>产品常见问题</h2>
+      <p>可以直接拿去答疑的口径</p>
+    </div>
+
+    <details open>
+      <summary>精选后多久到账？</summary>
+      <p>走异步队列 + 外部接口，正常是分钟级。接口失败只记录失败状态，不会自动重试，需要运营或研发按日志补报。因此「后台已精选」不等于「积分已到账」。</p>
+    </details>
+    <details>
+      <summary>取消精选会扣回积分吗？</summary>
+      <p>不会。取消精选只清空精选状态，没有反向扣减逻辑。</p>
+    </details>
+    <details>
+      <summary>同一篇内容多次精选，会重复发积分吗？</summary>
+      <p>不会。系统按「用户 + 场景 + 内容 ID」去重，同一篇内容同一场景只发一次；只有失败记录允许重新上报。</p>
+    </details>
+    <details>
+      <summary>潜客能拿到精选积分吗？</summary>
+      <p>分入口：内容管理入口对日产潜客不发 306；运营位入口没有潜客过滤，日产潜客可能拿到。启辰潜客可以通过手机号查潜客卡后发积分。建议统一口径，避免同品牌不同入口规则不一致。</p>
+    </details>
+    <details>
+      <summary>月度精选任务奖励和精选实时积分是两笔吗？</summary>
+      <p>是两笔，可以叠加。实时积分按「每一次精选」触发；月度任务是「当月精选总数达到某档」的阶梯奖励，启辰次月月初结算成台账。</p>
+    </details>
+    <details>
+      <summary>为什么后台奖励列表和用户会员积分余额对不上？</summary>
+      <p>因为它们是三个口径：奖励列表是「应发台账」，会员积分是「外部平台已入账」，站内钱包是「社区自己的积分」。月度台账当前不会自动打到会员积分，需要运营导出后线下发放。</p>
+    </details>
+    <details>
+      <summary>社区日志显示上报成功，为什么用户没收到积分？</summary>
+      <p>社区的“成功”只代表会员中台受理了任务（code=10000），不代表联友已经发放。需要继续查会员中台的上报记录：状态 1 是等待回调，状态 4 是回调/查询完成，状态 3/5 是异常或失败；最终是否到账还要看发放日志的执行状态。</p>
+    </details>
+    <details>
+      <summary>积分上报失败会自动重试吗？</summary>
+      <p>不会。社区侧不自动重试；会员中台也明确“成功失败均不回滚、不重试”。未收到联友回调时，会员中台会在 10–30 分钟窗口内转主动查询，但这只是状态补偿，不是重新发放。状态 3/5 需要人工补报。</p>
+    </details>
+    <details>
+      <summary>提示“未设置默认会员卡”或“未绑定 oneid”是什么原因？</summary>
+      <p>这是会员中台的受理校验：会员不存在、没有 oneid、或小程序渠道没有默认会员卡时会直接拒绝；App 渠道则走 OneId 实时查卡，查不到卡也会失败。需要用户先完成会员绑卡/绑定 oneid。</p>
+    </details>
+    <details>
+      <summary>超过 10 分钟没有收到联友回调会怎样？</summary>
+      <p>会员中台每 10 分钟扫描一次 10–30 分钟前仍处于“待回调”的记录，转成主动查询联友发放结果。若查询也异常，记录会停留在异常状态，需要人工处理。</p>
+    </details>
+    <details>
+      <summary>精选积分具体是多少分？在哪里改？</summary>
+      <p>社区代码里没有金额，只有场景码。金额由日产会员中心或启辰积分平台按场景码配置。改分值要去对应积分平台后台，不是改社区后台。</p>
+    </details>
+    <details>
+      <summary>为什么有些精选内容作者没收到积分？</summary>
+      <p>常见原因：① 作者是官方身份用户，被规则拦截；② 日产作者是潜客，内容管理入口不发 306；③ 启辰作者查不到会员卡；④ 外部接口失败且未补报；⑤ 运营位入口对启辰内容未上报。可按这五项依次排查。</p>
+    </details>
+  </section>
+
+  <section id="appendix">
+    <div class="section-head">
+      <span class="no">10</span>
+      <h2>代码索引（研发对接用）</h2>
+      <p>产品可跳过；用于和研发定位问题</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>环节</th><th>关键位置</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>精选入口（内容管理）</td><td><code>app/Http/Controllers/Admin/Feed/Feed.php</code> · case <code>selected</code></td></tr>
+          <tr><td>精选入口（运营位）</td><td><code>app/Http/Controllers/Admin/TopicReport/Feed.php</code> · case <code>selected</code></td></tr>
+          <tr><td>上报调度与校验</td><td><code>app/Jobs/GrowTaskJob.php</code>、<code>app/Traits/GrowReport.php</code>、<code>config/grow.php</code></td></tr>
+          <tr><td>日产积分上报（社区侧）</td><td><code>app/Traits/IntegralReport.php</code>、<code>app/Utils/Market/MemberService.php</code></td></tr>
+          <tr><td>会员中台入口与校验</td><td><code>php-member-service/Modules/Point/Routers/api.php</code>、<code>Controllers/ReportController.php</code>、<code>Repositories/PointReportRepository.php</code></td></tr>
+          <tr><td>会员中台队列与联友上报</td><td><code>Modules/Point/Jobs/PointReport.php</code>、<code>Modules/Point/Services/LanYouPointService.php</code></td></tr>
+          <tr><td>会员中台回调与补偿</td><td><code>ReportController@callback</code>、<code>Jobs/PointQueryReport.php</code>、<code>app/Console/Commands/Point/PointReportScan.php</code></td></tr>
+          <tr><td>会员中台状态与日志</td><td><code>Models/PointReportLogModel.php</code>（point_report_log）、<code>Models/PointGrantLogModel.php</code>（point_grant_log）</td></tr>
+          <tr><td>启辰积分上报 / 查卡</td><td><code>app/Utils/InterFun.php</code>、<code>app/Utils/Market/CertificationService.php</code>、<code>app/Utils/Market/ThirdApiService.php</code></td></tr>
+          <tr><td>启辰月度同步与结算</td><td><code>app/Console/Commands/Task/SynInterFunCommunityData.php</code>、<code>app/Console/Commands/Task/IntegralReward.php</code>、<code>app/Services/Task/InterFunTask.php</code>、<code>app/Utils/InterFunCommunity.php</code></td></tr>
+          <tr><td>日产月度任务</td><td><code>app/Console/Commands/Feeds/StatPartnerFeedsTask.php</code> 等、<code>app/Services/Task/Partner.php</code></td></tr>
+          <tr><td>后台台账 / 导出</td><td><code>app/Http/Controllers/Admin/Task/IntegralReward.php</code>、<code>Admin/Task/PartnerTask.php</code>、<code>Admin/Points/Recharge.php</code>、<code>Admin/Points/InterFunRecharge.php</code></td></tr>
+          <tr><td>定时任务配置</td><td>社区：<code>app/Console/Kernel.php</code>（月初 09:00 / 09:30；00:40 / 01:30 / 02:30）<br>会员中台：<code>app/Console/Kernel.php</code>（每 10 分钟扫描超时回调）</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <p><b>说明：</b>本页为产品视角的逻辑梳理，基于当前代码实现归纳。场景代号、开关与外部接口以线上配置为准；涉及外部积分平台的金额与到账规则，请以会员中心 / 启辰积分平台后台为准。</p>
+  <p><b>建议后续动作：</b>① 明确月度台账的发放责任人；② 修复启辰互动任务类型键错配；③ 统一运营位精选的品牌与潜客口径；④ 评估是否需要失败重推机制；⑤ 核对会员中台回调地址，并监控状态 3/5 的存量记录；⑥ 统一社区与会员中台的幂等键，避免重试导致重复发分。</p>
+</footer>
+
+</body>
+</html>
