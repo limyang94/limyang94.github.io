@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="zh-CN" data-zcode-design>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="KOX 一期产品评审与规划：D 智链十项、口碑四项、三版交付方案、MCP 对接与验收。">
+<title>KOX 一期｜产品评审与规划</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f7f3e8;
+    --paper: #fffcf5;
+    --wash: #eee7d8;
+    --table-head: #f3ede0;
+    --ink: #262720;
+    --muted: #57584f;
+    --line: #d7cfbe;
+    --line-strong: #ada393;
+    --accent: #942e22;
+    --accent-wash: #f5e5dc;
+    --inverse: #faf5e8;
+    --inverse-muted: #d5cdbc;
+    --inverse-line: #736d60;
+    --inverse-accent: #f5a88f;
+    --white: #fff;
+    --font-body: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    --font-display: "Songti SC", "Noto Serif CJK SC", SimSun, Georgia, serif;
+    --font-number: Georgia, "Times New Roman", "Songti SC", serif;
+    --font-code: ui-monospace, Menlo, Consolas, monospace;
+    --fs-caption: .8125rem;
+    --fs-body: .9375rem;
+    --fs-lead: 1.0625rem;
+    --fs-subhead: 1.25rem;
+    --fs-head: clamp(1.6rem, 3vw, 2.1rem);
+    --fs-title: clamp(2.4rem, 5.1vw, 4.4rem);
+    --step: .5rem;
+    --gutter: clamp(1.25rem, 4vw, 3.5rem);
+    --space-section: clamp(2.6rem, 5vw, 4.75rem);
+    --max-page: 87rem;
+    --radius: 4px;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 400 var(--fs-body)/1.68 var(--font-body); }
+  h1, h2, h3, p, ol, ul, dl, dd, figure { margin: 0; }
+  h1, h2, h3 { line-height: 1.22; }
+  h1, h2, h3 { text-wrap: balance; }
+  h1, h2 { letter-spacing: -.02em; }
+  strong { font-weight: 600; }
+  a { color: inherit; text-underline-offset: .23em; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: var(--radius); }
+  svg { display: block; flex: none; }
+  p, th, td, li, dd { overflow-wrap: anywhere; }
+  code { font: 1em/1.6 var(--font-code); overflow-wrap: anywhere; }
+  .wrap { width: min(100%, var(--max-page)); margin-inline: auto; padding-inline: var(--gutter); }
+  .meta, .eyebrow, .index, .cell-label, .scope-tag { font-size: var(--fs-caption); letter-spacing: .015em; color: var(--muted); }
+  .skip { position: absolute; z-index: 5; top: .75rem; left: var(--gutter); padding: .6rem 1rem; background: var(--paper); transform: translateY(-200%); }
+  .skip:focus { transform: none; }
+  .sr-only { position: absolute; inline-size: 1px; block-size: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .masthead { min-height: 3.5rem; border-bottom: 1px solid var(--line-strong); display: flex; justify-content: space-between; align-items: center; gap: .75rem 1.25rem; flex-wrap: wrap; padding-block: .65rem; }
+  .masthead .brand { display: flex; align-items: center; gap: .7rem; font-weight: 600; }
+  .masthead .mark { color: var(--accent); }
+  .masthead .meta { display: flex; gap: .6rem; align-items: center; }
+  .masthead .meta span { border-left: 1px solid var(--line-strong); padding-left: .65rem; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(1.75rem, 5vw, 5rem); padding-block: clamp(1.75rem, 5vw, 4.75rem) clamp(1.75rem, 4vw, 3.25rem); align-items: start; }
+  .hero-copy { min-width: 0; }
+  .hero-copy .eyebrow { display: flex; gap: .62rem; align-items: center; margin-bottom: .9rem; }
+  .hero-copy .eyebrow::before { content: ""; width: 1.35rem; height: 2px; background: var(--accent); }
+  h1 { font: 700 var(--fs-title)/1.08 var(--font-display); letter-spacing: -.026em; margin-bottom: 1.2rem; }
+  h1 .latin { font-family: var(--font-number); }
+  h1 .title-line { display: block; }
+  .hero-intro { color: var(--muted); font-size: var(--fs-lead); line-height: 1.6; max-width: 32em; }
+  .totals { margin-top: 1.9rem; border-block: 1px solid var(--line-strong); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr) minmax(0, 1.25fr); }
+  .totals > div { padding: .78rem 1rem .82rem; }
+  .totals > div:first-child { padding-left: 0; }
+  .totals > div + div { border-left: 1px solid var(--line); }
+  .totals dt { font-weight: 600; color: var(--muted); font-size: var(--fs-caption); line-height: 1.6; }
+  .totals dd { font-size: var(--fs-caption); margin-top: .22rem; line-height: 1.35; white-space: nowrap; }
+  .totals .count { font: 600 clamp(1.5rem, 3vw, 2.4rem)/1 var(--font-number); font-variant-numeric: lining-nums tabular-nums; }
+  .totals .unit { margin-left: .23rem; color: var(--muted); }
+  .pilot { padding: clamp(1.15rem, 3vw, 2rem); background: var(--ink); color: var(--inverse); }
+  .pilot .eyebrow { color: var(--inverse-accent); font-weight: 600; }
+  .pilot h2 { font-size: var(--fs-head); margin-block: .55rem 1.05rem; }
+  .route { list-style: none; padding: 0; counter-reset: route; }
+  .route li { counter-increment: route; position: relative; min-height: 2.45rem; padding: .42rem 0 .42rem 2.65rem; border-top: 1px solid var(--inverse-line); line-height: 1.5; }
+  .route li::before { content: "0" counter(route); position: absolute; left: 0; top: .49rem; color: var(--inverse-muted); font: var(--fs-caption)/1.4 var(--font-code); }
+  .route li:last-child { border-bottom: 1px solid var(--inverse-line); }
+  .pilot .jump { min-height: 2.75rem; display: inline-flex; align-items: center; gap: .55rem; margin-top: .55rem; font-weight: 600; }
+  .pilot .jump:hover { color: var(--inverse-accent); }
+  .pilot a:focus-visible { outline-color: var(--inverse-accent); }
+  .body-grid { display: grid; grid-template-columns: 10.8rem minmax(0, 1fr); gap: clamp(1.75rem, 4vw, 4rem); align-items: start; border-top: 1px solid var(--line-strong); padding-block: 1.65rem 0; }
+  .toc { position: sticky; top: 1.25rem; }
+  .toc-title { color: var(--muted); font-weight: 600; font-size: var(--fs-caption); padding-block: .4rem .6rem; }
+  .toc ol { list-style: none; padding: 0; }
+  .toc a { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); align-items: center; gap: .3rem; min-height: 2.75rem; padding: .25rem .45rem; border-bottom: 1px solid var(--line); text-decoration: none; }
+  .toc a:hover { background: var(--wash); text-decoration: underline; }
+  .toc a[aria-current] { color: var(--accent); font-weight: 600; box-shadow: inset 2px 0 var(--accent); padding-left: .65rem; }
+  .toc .index, .chapter-no { font-family: var(--font-code); font-variant-numeric: tabular-nums; }
+  .story { min-width: 0; }
+  .chapter { scroll-margin-top: 1.4rem; }
+  .chapter + .chapter { margin-top: var(--space-section); padding-top: 1.35rem; border-top: 1px solid var(--line-strong); }
+  .chapter-head { display: flex; align-items: baseline; gap: .75rem; margin-bottom: .62rem; }
+  .chapter-no { font-size: var(--fs-caption); color: var(--muted); }
+  .chapter h2 { font-size: var(--fs-head); }
+  .chapter h3 { font-size: var(--fs-subhead); line-height: 1.5; margin-block: 1.45rem .7rem; }
+  .chapter > p + p, .chapter li + li { margin-top: .46rem; }
+  .chapter p { max-width: 45em; }
+  .chapter > p { margin-block: .65rem; }
+  .chapter > ul, .chapter > ol { padding-left: 1.4rem; margin-block: .95rem 0; }
+  .chapter-intro { color: var(--muted); font-size: var(--fs-lead); line-height: 1.6; margin-bottom: 1rem; }
+  .matrix { border-collapse: collapse; width: 100%; table-layout: fixed; margin-block: 1.05rem; background: var(--paper); }
+  .matrix col:first-child { width: 19%; }
+  .matrix--features col:first-child, .matrix--mcp col:first-child { width: 23%; }
+  .matrix th, .matrix td { padding: .76rem .85rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); line-height: 1.6; }
+  .matrix thead th { background: var(--table-head); border-top: 1px solid var(--line-strong); border-bottom-color: var(--line-strong); font-size: var(--fs-caption); font-weight: 600; color: var(--muted); }
+  .matrix tbody th { font-weight: 600; }
+  .matrix .preferred { background: var(--accent-wash); }
+  .matrix tbody tr:last-child > * { border-bottom-color: var(--line-strong); }
+  .cell-label { display: none; }
+  .scope-tag { display: table; width: fit-content; margin-top: .45rem; border: 1px solid var(--line-strong); padding: .08rem .38rem; border-radius: var(--radius); font-weight: 400; line-height: 1.45; white-space: nowrap; }
+  .feature-name { display: block; }
+  .plan { margin-top: 1.2rem; padding: 1.15rem 1.3rem; border: 1px solid var(--line); background: var(--paper); scroll-margin-top: 1.35rem; }
+  .plan--a { border-top: 3px solid var(--accent); }
+  .plan h3 { margin: 0 0 .65rem; }
+  .plan p { margin-top: .85rem; color: var(--muted); }
+  .stages { list-style: none; counter-reset: stage; padding-left: 0; }
+  .stages li { counter-increment: stage; position: relative; margin-top: 0; padding: .6rem 0 .6rem 2.32rem; border-top: 1px solid var(--line); }
+  .stages li::before { content: "0" counter(stage); position: absolute; left: 0; top: .7rem; color: var(--muted); font: var(--fs-caption)/1.5 var(--font-code); }
+  .callout { margin-block: 1.15rem; padding: .8rem 1rem; background: var(--wash); border-top: 1px solid var(--line-strong); }
+  .callout strong { display: inline; }
+  .sources { font-size: var(--fs-body); }
+  .source-ref { color: var(--ink); }
+  .source-path { color: var(--muted); }
+  .source-path code { font-size: 1em; }
+  .sources > ul > li { padding-block: .38rem .45rem; border-bottom: 1px solid var(--line); }
+  .footer { margin-top: var(--space-section); border-top: 1px solid var(--line-strong); padding-block: .75rem 1.6rem; display: flex; gap: .6rem 1.4rem; flex-wrap: wrap; justify-content: space-between; align-items: center; }
+  .footer a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; }
+  @media (max-width: 61rem) {
+    .body-grid { display: block; }
+    .toc { position: static; margin-bottom: 2rem; }
+    .toc ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 .5rem; }
+  }
+  @media (max-width: 46rem) {
+    .masthead .meta { gap: .4rem; }
+    .hero { grid-template-columns: minmax(0, 1fr); }
+    .hero h1 { font-size: clamp(2.4rem, 7.8vw, 3.6rem); }
+    .totals { margin-top: 1.2rem; }
+    .totals > div { padding-inline: .55rem; }
+    .toc ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .matrix, .matrix tbody, .matrix tbody tr, .matrix td, .matrix tbody th { display: block; }
+    .matrix colgroup { display: none; }
+    .matrix thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .matrix { border-top: 1px solid var(--line-strong); }
+    .matrix tbody tr { padding-bottom: .25rem; border-bottom: 1px solid var(--line-strong); }
+    .matrix tbody tr > *, .matrix tbody tr:last-child > * { border-bottom: 0; }
+    .matrix tbody th { padding-bottom: .47rem; }
+    .matrix tbody td { padding-block: .35rem .7rem; }
+    .matrix .cell-label { display: block; font-weight: 600; margin-bottom: .17rem; }
+    .scope-tag { display: inline-block; vertical-align: middle; margin: 0 0 0 .5rem; }
+    .feature-name { display: inline; }
+    .plan { padding-inline: .9rem; }
+  }
+  .overview-note { color: var(--muted); margin-block: .35rem 1rem; }
+  .decisions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-block: 1px solid var(--line-strong); }
+  .decisions > div { padding: .9rem 1rem; border-bottom: 1px solid var(--line); }
+  .decisions > div:nth-child(odd) { border-right: 1px solid var(--line); }
+  .decisions > div:nth-last-child(-n+2) { border-bottom: 0; }
+  .decisions dt { font-weight: 600; }
+  .decisions dd { margin-top: .2rem; color: var(--muted); }
+  .scope-map { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin-block: .9rem; }
+  .scope-group { padding: .8rem 1rem; border: 1px solid var(--line); background: var(--paper); }
+  .scope-group h3 { margin-block: 0 .4rem; }
+  .scope-group ul, .compact-list { padding: 0; list-style: none; }
+  .scope-group li, .compact-list li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .18rem .7rem; padding-block: .38rem; border-top: 1px solid var(--line); }
+  .scope-group li + li, .compact-list li + li { margin-top: 0; }
+  .inline-tag { color: var(--muted); font-size: var(--fs-caption); line-height: 1.6; }
+  .inline-tag--shared { font-weight: 600; color: var(--ink); }
+  .flow-index { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .45rem; margin-block: .75rem 1.2rem; }
+  .flow-index a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: .25rem .72rem; border: 1px solid var(--line); text-decoration: none; }
+  .flow-index a:hover { text-decoration: underline; background: var(--wash); }
+  .flow-diagram { --node-gap: 1.65rem; border: 1px solid var(--line); padding: .95rem 1rem; background: var(--paper); margin-block: .75rem; scroll-margin-top: 1.4rem; }
+  .flow-diagram--recommended { border-top: 3px solid var(--accent); }
+  .flow-diagram figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .7rem; margin-bottom: .7rem; }
+  .flow-diagram h3 { margin: 0; }
+  .flow-kicker { color: var(--muted); font-size: var(--fs-caption); line-height: 1.6; }
+  .flow-diagram--recommended .flow-kicker { color: var(--accent); font-weight: 600; }
+  .flow-chain { display: grid; grid-template-columns: repeat(var(--nodes), minmax(0, 1fr)); gap: var(--node-gap); padding: 0; list-style: none; }
+  .flow-chain .flow-step { position: relative; display: grid; align-content: center; gap: .12rem; min-width: 0; padding: .55rem .7rem; border: 1px solid var(--line-strong); background: var(--page); line-height: 1.55; margin-top: 0; }
+  .flow-step strong { display: block; }
+  .flow-role { color: var(--muted); font-size: var(--fs-caption); line-height: 1.6; }
+  .flow-chain .flow-step:last-child { background: var(--wash); }
+  .flow-next { position: absolute; left: calc(100% + .2rem); top: 50%; width: calc(var(--node-gap) - .4rem); height: .85rem; transform: translateY(-50%); color: var(--muted); }
+  .flow-note { margin-top: .62rem; color: var(--muted); }
+  .junction { text-align: center; }
+  .junction-stem { width: 100%; height: 1.25rem; color: var(--muted); }
+  .junction-stem path { stroke: currentColor; stroke-width: 1.3; vector-effect: non-scaling-stroke; }
+  .stem-narrow { display: none; }
+  .junction-label { display: inline-block; padding: .22rem .65rem; border: 1px solid var(--line-strong); background: var(--wash); font-weight: 600; }
+  .junction-lines { width: 100%; height: 1.55rem; color: var(--muted); }
+  .junction-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; text-align: left; }
+  .junction-results > div { padding: .55rem .7rem; border: 1px solid var(--line); border-top-color: var(--line-strong); background: var(--page); }
+  .junction-results dt { font-weight: 600; }
+  .junction-results dd { margin-top: .18rem; }
+  .appendix { margin-block: 1rem 0; border: 1px solid var(--line); background: var(--paper); }
+  .appendix > summary { display: flex; align-items: center; justify-content: space-between; gap: .8rem; min-height: 2.75rem; padding: .42rem .9rem; color: var(--ink); cursor: pointer; font-weight: 600; list-style: none; }
+  .appendix > summary::-webkit-details-marker { display: none; }
+  .appendix > summary:hover { background: var(--wash); }
+  .appendix > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .appendix[open] > summary { border-bottom: 1px solid var(--line); }
+  .appendix[open] > summary svg { transform: rotate(180deg); }
+  .appendix-body { padding: .75rem .9rem 1rem; min-width: 0; }
+  .appendix-body > p + p { margin-top: .5rem; }
+  .appendix-body > ul, .appendix-body > ol { padding-left: 1.35rem; margin-block: .65rem; }
+  .sources .appendix-body > ul > li { padding-block: .38rem .45rem; border-bottom: 1px solid var(--line); }
+  @media (max-width: 46rem) {
+    .scope-map { grid-template-columns: 1fr; }
+    .decisions > div { padding-inline: .65rem; }
+    .flow-diagram { padding-inline: .75rem; }
+    .flow-chain { --node-gap: .85rem; grid-template-columns: minmax(0, 1fr); }
+    .flow-chain .flow-step { display: flex; flex-wrap: wrap; align-items: baseline; gap: .12rem .55rem; }
+    .flow-next { left: 50%; top: calc(100% + .05rem); width: .75rem; height: .75rem; transform: translateX(-50%) rotate(90deg); }
+    .stem-wide { display: none; }
+    .stem-narrow { display: inline; }
+    .junction-results { gap: .45rem; }
+    .junction-results > div { padding-inline: .52rem; }
+  }
+  :root {
+    --fs-number: clamp(1.45rem, 3.1vw, 2.25rem);
+    --data-solid: #614335;
+    --data-secondary: #c4ae91;
+    --data-lighter: #e0d4bf;
+  }
+  #visual-symbols { position: absolute; inset: 0 auto auto 0; pointer-events: none; }
+  .vicon { display: inline-block; vertical-align: -.25em; width: 1.5rem; height: 1.5rem; color: var(--ink); }
+  .vicon--small { width: 1rem; height: 1rem; }
+  .flow-diagram figcaption > .vicon { align-self: center; }
+  .flow-role.icon-label { display: inline-flex; align-items: center; gap: .28rem; }
+  .flow-role .vicon { color: var(--muted); }
+  .role-map { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: .65rem; margin-block: .7rem 1.15rem; }
+  .role-map > div { border-top: 1px solid var(--line-strong); padding: .6rem .12rem 0; }
+  .role-map dt { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; font-weight: 600; }
+  .role-map dd { color: var(--muted); margin-top: .13rem; line-height: 1.6; }
+  .scope-group h3 .vicon { margin-right: .35rem; }
+  .data-chart, .number-example { border: 1px solid var(--line); background: var(--page); padding: .8rem .9rem; }
+  .data-chart { margin-block: .8rem 1rem; }
+  .data-chart figcaption, .example-head { display: flex; align-items: center; flex-wrap: wrap; gap: .2rem .55rem; margin-bottom: .6rem; }
+  .data-chart h3, .example-head strong { margin: 0; }
+  .data-chart figcaption .vicon, .example-head .vicon { color: var(--muted); }
+  .range-chart { display: grid; gap: .42rem; }
+  .range-row { display: grid; grid-template-columns: 4.6rem 3.3rem minmax(0,1fr); align-items: center; gap: .35rem; }
+  .range-row dt { font-weight: 600; }
+  .range-row dd { min-width: 0; }
+  .range-row dd:first-of-type { white-space: nowrap; }
+  .data-number { font: 600 var(--fs-number)/1.1 var(--font-number); font-variant-numeric: lining-nums tabular-nums; }
+  .data-number--focus { color: var(--accent); }
+  .range-track { display: grid; grid-template-columns: repeat(10,minmax(0,1fr)); gap: .18rem; }
+  .range-track span { height: .9rem; border: 1px solid var(--line-strong); }
+  .range-track .range-common, .sample-track .sample-add { background: var(--data-solid); border-color: var(--data-solid); }
+  .range-track .range-d, .sample-track .sample-skip { background: var(--data-secondary); }
+  .range-track .range-out, .sample-track .sample-invalid { background: var(--paper); border-style: dashed; }
+  .chart-legend { list-style: none; display: flex; align-items: center; flex-wrap: wrap; gap: .28rem .8rem; padding: 0; margin-top: .6rem; }
+  .chart-legend li { display: inline-flex; align-items: center; gap: .32rem; margin: 0; }
+  .legend-swatch { display: inline-block; width: .8rem; height: .8rem; border: 1px solid var(--line-strong); flex: none; }
+  .legend-swatch.common { background: var(--data-solid); border-color: var(--data-solid); }
+  .legend-swatch.only-d { background: var(--data-secondary); }
+  .legend-swatch.out { background: var(--paper); border-style: dashed; }
+  .chart-caption { color: var(--muted); line-height: 1.6; }
+  .number-example { margin-top: .78rem; }
+  .number-example .sample-label { font-size: var(--fs-caption); color: var(--muted); border: 1px solid var(--line-strong); padding: .06rem .34rem; line-height: 1.6; }
+  .sample-grid, .amount-grid { display: grid; gap: .37rem; align-items: center; }
+  .sample-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .amount-grid { grid-template-columns: minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr); }
+  .sample-grid > div, .amount-grid > div { padding: .44rem .4rem; border-top: 1px solid var(--line-strong); }
+  .sample-grid dt, .amount-grid dt { color: var(--muted); font-size: var(--fs-caption); line-height: 1.6; }
+  .sample-grid dd, .amount-grid dd { white-space: nowrap; }
+  .amount-sign { font: 600 1.2rem/1 var(--font-number); color: var(--muted); }
+  .sample-track { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: .22rem; margin-block: .38rem .5rem; }
+  .sample-track span { height: .55rem; border: 1px solid var(--line-strong); }
+  .check-counts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); border-block: 1px solid var(--line-strong); }
+  .check-counts > div { padding: .6rem .7rem; }
+  .check-counts > div + div { border-left: 1px solid var(--line); }
+  .check-counts dt { font-weight: 600; }
+  .check-counts dd { color: var(--muted); }
+  @media (max-width: 46rem) {
+    .role-map { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .range-row { grid-template-columns: 3.9rem 3.3rem minmax(0,1fr); }
+    .role-map dd { line-height: 1.6; }
+    .data-chart, .number-example { padding-inline: .65rem; }
+    .flow-role.icon-label { gap: .2rem; }
+  }
+  @media print {
+    @page { size: A4; margin: 14mm; }
+    .data-chart, .number-example, .role-map { break-inside: avoid; }
+    .flow-diagram { break-inside: avoid; }
+    .flow-diagram figcaption, .flow-chain, .junction-results { break-inside: avoid; }
+    .appendix:not([open]), .flow-index { display: none; }
+    body { background: var(--white); font-size: 10pt; }
+    .wrap { width: auto; max-width: none; padding-inline: 0; }
+    .skip, .toc, .jump, .footer a { display: none !important; }
+    .masthead { min-height: 0; }
+    .hero { display: grid; padding-block: 1rem; gap: .75rem; break-inside: avoid; }
+    h1 { font-size: 31pt; }
+    .pilot { background: transparent; color: var(--ink); border: 1px solid var(--line-strong); }
+    .pilot .eyebrow, .route li::before { color: var(--muted); }
+    .route li { min-height: 0; }
+    .body-grid { display: block; padding-top: 1rem; }
+    .chapter + .chapter, .footer { margin-top: 1.3rem; }
+    h2, h3, .chapter-head { break-after: avoid; }
+    .matrix { display: table; }
+    .matrix colgroup { display: table-column-group; }
+    .matrix thead { display: table-header-group; position: static; inline-size: auto; block-size: auto; overflow: visible; clip-path: none; white-space: normal; }
+    .matrix tbody { display: table-row-group; }
+    .matrix tbody tr { display: table-row; break-inside: avoid; }
+    .matrix tbody th, .matrix td { display: table-cell; padding: .42rem .55rem; border-bottom: 1px solid var(--line); }
+    .matrix .cell-label { display: none; }
+    .plan { padding: .65rem .75rem; }
+    .stages li { break-inside: avoid; }
+  }
+</style>
+</head>
+<body id="top">
+<svg id="visual-symbols" width="0" height="0" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="vi-person" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3.1"/><path d="M5 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/></g></symbol>
+<symbol id="vi-clipboard" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H6v16h12V5h-3M9 12h6m-6 4h4"/><rect x="9" y="3" width="6" height="4" rx="1"/></g></symbol>
+<symbol id="vi-spark" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.3 6.7L21 12l-6.7 2.3L12 21l-2.3-6.7L3 12l6.7-2.3L12 3zm5-1v4m-2-2h4"/></g></symbol>
+<symbol id="vi-wallet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v12H4zM4 7l10-3 1 3m5 5h-5v3h5"/></g></symbol>
+<symbol id="vi-people" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="2.8"/><path d="M3 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 5a2.8 2.8 0 0 1 0 5.6m2 3.8a4 4 0 0 1 3 4V20"/></g></symbol>
+<symbol id="vi-idcard" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.7"/><path d="M5.8 15c.7-1.6 4.6-1.6 5.3 0M14 10h4m-4 4h4"/></g></symbol>
+<symbol id="vi-send" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l17-7-5 17-4-7-8-3zm8 3l5-5"/></g></symbol>
+<symbol id="vi-inbox" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16l2 9v4H2v-4l2-9zm-2 9h6l2 2h4l2-2h6m-10-3V6m-2 4l2 2 2-2"/></g></symbol>
+<symbol id="vi-tag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h7l9 9-6 6-10-9V5z"/><circle cx="8" cy="9" r="1"/></g></symbol>
+<symbol id="vi-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></g></symbol>
+<symbol id="vi-article" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5V3zm10 0v5h4M8 12h8m-8 4h6"/></g></symbol>
+<symbol id="vi-split" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h7m0 0V6h8m-8 6v6h8m-3-15l3 3-3 3m0 6l3 3-3 3"/></g></symbol>
+<symbol id="vi-plug" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5m6-5v5M7 9h10v2a5 5 0 0 1-5 5 5 5 0 0 1-5-5V9zm5 7v4"/></g></symbol>
+<symbol id="vi-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></g></symbol>
+<symbol id="vi-stack" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-5 9 5-9 5-9-5zm0 4 9 5 9-5m-18 4 9 5 9-5"/></g></symbol>
+<symbol id="vi-compass" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="m9 15 2-5 5-2-2 5-5 2z"/></g></symbol>
+</svg>
+<a class="skip" href="#summary">跳到评审正文</a>
+<header class="wrap" data-od-id="cover">
+  <div class="masthead">
+    <p class="brand"><svg class="mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.5 4.5h17v15h-17zM8 9h7.5M8 13h5M8 16h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>KOX / 01</p>
+    <p class="meta"><time datetime="2026-12-04">2026.12.04</time><span>内部评审稿</span></p>
+  </div>
+  <div class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">D 智链与口碑 · 一期交付规划</p>
+      <h1><span class="title-line"><span class="latin">KOX</span> 一期</span>产品评审与规划</h1>
+      <p class="hero-intro">先看真实业务怎么走、在哪分流。三版方案只换交付顺序，不减功能。</p>
+      <dl class="totals" aria-label="一期功能与 MCP 验收范围">
+        <div><dt>D 智链功能</dt><dd><span class="count">10</span><span class="unit">项</span></dd></div>
+        <div><dt>口碑功能</dt><dd><span class="count">4</span><span class="unit">项</span></dd></div>
+        <div><dt>MCP · D 智链 / 口碑</dt><dd><span class="count">6 / 3</span><span class="unit">种</span></dd></div>
+      </dl>
+    </div>
+    <aside class="pilot" aria-labelledby="pilot-title">
+      <p class="eyebrow">推荐 · A 版</p>
+      <h2 id="pilot-title">走通一位达人的准入</h2>
+      <ol class="route">
+        <li>外部智能体提交真实候选</li>
+        <li>运营跟进并发出邀请</li>
+        <li>本人申请，运营完成审核</li>
+        <li>本人登录，确认获得 KOC 身份</li>
+      </ol>
+      <a class="jump" href="#plan-a">查看 A 版交付顺序 <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </aside>
+  </div>
+</header>
+<div class="wrap">
+  <div class="body-grid">
+    <nav class="toc" aria-label="评审目录">
+      <p class="toc-title">评审目录</p>
+      <ol>
+<li><a href="#summary"><span class="index" aria-hidden="true">01</span>决策边界</a></li>
+<li><a href="#plans"><span class="index" aria-hidden="true">02</span>三版方案</a></li>
+<li><a href="#scope"><span class="index" aria-hidden="true">03</span>功能清单</a></li>
+<li><a href="#scenarios"><span class="index" aria-hidden="true">04</span>场景补全</a></li>
+<li><a href="#mcp"><span class="index" aria-hidden="true">05</span>MCP 对接</a></li>
+<li><a href="#delivery"><span class="index" aria-hidden="true">06</span>验收与依赖</a></li>
+<li><a href="#evidence"><span class="index" aria-hidden="true">07</span>核查证据</a></li>
+</ol>
+    </nav>
+    <main>
+      <article class="story" aria-label="KOX 一期产品评审正文">
+        <section class="chapter" id="summary" data-od-id="summary" aria-labelledby="summary-title">
+<div class="chapter-head"><span class="chapter-no" aria-hidden="true">01</span><h2 id="summary-title">评审决策与交付边界</h2></div>
+<figure class="flow-diagram" id="flow-overview" data-flow="flow-overview" aria-labelledby="flow-overview-heading">
+<figcaption><svg class="vicon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-compass"/></svg><span class="flow-kicker">D 智链 · 一位达人</span><h3 id="flow-overview-heading">从找到人到完成任务</h3></figcaption>
+<ol class="flow-chain" role="list" style="--nodes:4">
+<li class="flow-step"><span class="flow-role icon-label"><svg class="vicon vicon--small" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-people"/></svg>找人</span><strong>候选入池、运营建联</strong><svg class="flow-next" viewBox="0 0 20 16" fill="none" aria-hidden="true"><path d="M2 8h15M12 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+<li class="flow-step"><span class="flow-role icon-label"><svg class="vicon vicon--small" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-idcard"/></svg>确认身份</span><strong>本人受邀，审核后准入</strong><svg class="flow-next" viewBox="0 0 20 16" fill="none" aria-hidden="true"><path d="M2 8h15M12 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+<li class="flow-step"><span class="flow-role icon-label"><svg class="vicon vicon--small" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-send"/></svg>发任务</span><strong>运营选人，授权后发布</strong><svg class="flow-next" viewBox="0 0 20 16" fill="none" aria-hidden="true"><path d="M2 8h15M12 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+<li class="flow-step"><span class="flow-role icon-label"><svg class="vicon vicon--small" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-article"/></svg>看结果</span><strong>本人提交，必要时申诉</strong></li>
+</ol>
+<p class="flow-note">建联只是联系阶段，不等于本人已有正式 KOC 身份。</p>
+</figure>
+<dl class="role-map" aria-label="四类参与者">
+<div><dt><svg class="vicon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-person"/></svg>KOC 本人</dt><dd>受邀申请、领任务、提申诉</dd></div>
+<div><dt><svg class="vicon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-clipboard"/></svg>运营与审核</dt><dd>核验候选、跟进和裁决</dd></div>
+<div><dt><svg class="vicon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-spark"/></svg>外部智能体</dt><dd>交回名单、标签建议或草案</dd></div>
+<div><dt><svg class="vicon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-wallet"/></svg>财务</dt><dd>线下补发，线上登记凭证</dd></div>
+</dl>
+<dl class="decisions">
+  <div><dt>两系统各管各的</dt><dd>共用规则和工具，不合并档案、跟进和权限。</dd></div>
+  <div><dt>KOX 只做 MCP 对接</dt><dd>外部负责运行与效果；KOX 收结果、给回执。</dd></div>
+  <div><dt>结算后不重开原账</dt><dd>线上裁决；有正差额由财务线下补发、登记凭证。</dd></div>
+  <div><dt>用真实链路验收</dt><dd>看授权样本、业务结果与回执，不只看页面。</dd></div>
+</dl>
+<details class="appendix">
+<summary><span>已确认口径与角色说明</span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="m5 7 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+<div class="appendix-body">
+<p><strong>推荐 A「按达人走通运营」</strong>。先让运营用一名真实、获准参与试点的候选，从外部智能体提交，走到 D 智链受邀准入，最后由本人登录查到结果。选择这条路径不是因为它页面少，而是因为它能最早暴露当前最大的断点：<strong>候选名单里有这个账号，不等于系统里已有这个 KOC</strong>。从第一轮就验证口碑的独立收件，但不让另一边的交付节奏卡住 D 的首次业务验收。</p>
+<table class="matrix matrix--decision" role="table">
+<caption class="sr-only">三版共同遵守的四项约束</caption>
+<colgroup><col><col><col></colgroup>
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">事项</th><th scope="col" role="columnheader">一期口径</th><th scope="col" role="columnheader">具体不做什么</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><th scope="row" role="rowheader">范围与归属</th><td role="cell"><span class="cell-label" aria-hidden="true">一期口径</span>D 智链 10 项；口碑只做挖掘、建联池、IS 标签、任务策划 4 项。<strong>各管各的</strong>：候选、跟进、人员标签关系、策划结果和权限属于本项目。可以共用规则、标签编码和代码。</td><td role="cell"><span class="cell-label" aria-hidden="true">具体不做什么</span>不迁移口碑存量到 D，不默认共享档案、联系方式或跟进结果；不能依据 D 的准入决定给口碑授予身份。</td></tr>
+<tr role="row"><th scope="row" role="rowheader">智能体分工</th><td role="cell"><span class="cell-label" aria-hidden="true">一期口径</span><strong>KOX 只做 MCP 对接</strong>：按权限提供必要数据，接收外部结果，落为业务记录，并返回处理回执。模型、采集执行和产出质量由外部智能体方负责。</td><td role="cell"><span class="cell-label" aria-hidden="true">具体不做什么</span>不自研六个智能体，不在 KOX 建启停、取消、监控外部任务的调度台。可查“本项目收到了什么”，不虚报“外部跑到百分之几”。</td></tr>
+<tr role="row"><th scope="row" role="rowheader">结算后申诉</th><td role="cell"><span class="cell-label" aria-hidden="true">一期口径</span><strong>线上裁决、线下补发</strong>。线上记录差额、责任人、线下处理结果与凭证；无差额的给出理由。</td><td role="cell"><span class="cell-label" aria-hidden="true">具体不做什么</span>不重开原结算，不往平台余额自动加钱，不调支付、不自动补发。财务未确认前不显示“已到账”。</td></tr>
+<tr role="row"><th scope="row" role="rowheader">交付判断</th><td role="cell"><span class="cell-label" aria-hidden="true">一期口径</span><strong>先看真实业务跑通</strong>：经授权的数据、真实对接回执、运营能接手，必要时本人能看到结果。</td><td role="cell"><span class="cell-label" aria-hidden="true">具体不做什么</span>页面能点、弹出成功、假计数或假回执都不算验收。依赖未到标“待联调”，不把人工录入算作智能体已接通。</td></tr>
+</tbody>
+</table>
+<h3>谁操作，哪些能力共用</h3>
+<ul><li><strong>D 智链：10 项。口碑：4 项</strong>，即核心用户挖掘、建联池、标签体系（对接 IS）、任务策划。口碑列留白的 6 项不作口碑一期承诺。“新增”是产品交付口径，不等于所有代码从零开发。</li><li><strong>7 个功能点标了智能体，实际是 6 种能力</strong>：挖掘、圈人、打标签、识别沉默、策划，以及舆情中心和品牌热点共用的采集能力。对接能力和智能体算法效果应分别验收。建联池、准入审核和任务申诉不因此自动变成智能体可执行的动作。</li><li><strong>建议按实际操作者拆，而不把十项统称为 KOC 自助。</strong> 原型里的 KOC 在 C 端受邀申请、发起申诉、看自己的结果；挖掘、建联、准入裁决、圈人、批量打标和任务发布是运营工作。若“场景角色 koc”还指某类 KOC 可以运营其他人，需要另列该角色能看到谁、能做什么。原型 B 端导航见 <code>KOX系统原型.html:3338–3346</code>，C 端邀请限制见 <code>:7954–7965</code>。</li><li><strong>双边“新增”不等于双写，更不等于共享个人资料。</strong> 原型交付清单把口碑存量迁移、挖掘智能体写入切换列为待办（<code>:7882–7884</code>）；本次已选各自运营，该待办不纳入一期。各系统只跟进本项目候选，不因另一边已建联就自动改变本项目状态。</li></ul>
+</div>
+</details>
+</section>
+<section class="chapter" id="plans" data-od-id="plans" aria-labelledby="plans-title">
+<div class="chapter-head"><span class="chapter-no" aria-hidden="true">02</span><h2 id="plans-title">三版方案对比</h2></div>
+<p class="overview-note">三版范围相同，只换试点入口和交付顺序。</p>
+<figure class="flow-diagram flow-diagram--recommended" id="plan-a" data-od-id="plan-a" data-flow="plan-a" aria-labelledby="plan-a-heading">
+<figcaption><svg class="vicon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-people"/></svg><span class="flow-kicker">A 版 · 推荐</span><h3 id="plan-a-heading">先走通达人运营</h3></figcaption>
+<ol class="flow-chain" role="list" style="--nodes:4">
+  <li class="flow-step"><span class="flow-role">第 1 批</span><strong>挖掘到正式准入</strong><svg class="flow-next" viewBox="0 0 20 16" fill="none" aria-hidden="true"><path d="M2 8h15M12 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+  <li class="flow-step"><span class="flow-role">第 2 批</span><strong>标签、圈人和沉默</strong><svg class="flow-next" viewBox="0 0 20 16" fill="none" aria-hidden="true"><path d="M2 8h15M12 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+  <li class="flow-step"><span class="flow-role">第 3 批</span><strong>两边策划，D 接申诉</strong><svg class="flow-next" viewBox="0 0 20 16" fill="none" aria-hidden="true"><path d="M2 8h15M12 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+  <li class="flow-step"><span class="flow-role">第 4 批</span><strong>舆情、热点接策划</strong></li>
+</ol>
+<p class="flow-note">首验：真实 KOC 能登录并看到身份；口碑同期验证独立收件。</p>
+</figure>
+<figure class="flow-diagram" id="plan-b" data-od-id="plan-b" data-flow="plan-b" aria-labelledby="plan-b-heading">
+<figcaption><svg class="vicon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-stack"/></svg><span class="flow-kicker">B 版</span><h3 id="plan-b-heading">先交付双系统共同四项</h3></figcaption>
+<ol class="flow-chain" role="list" style="--nodes:3">
+  <li class="flow-step"><span class="flow-role">第 1 批</span><strong>两边各建候选与建联队列</strong><svg class="flow-next" viewBox="0 0 20 16" fill="none" aria-hidden="true"><path d="M2 8h15M12 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+  <li class="flow-step"><span class="flow-role">第 2 批</span><strong>两边各接 IS 与策划</strong><svg class="flow-next" viewBox="0 0 20 16" fill="none" aria-hidden="true"><path d="M2 8h15M12 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+  <li class="flow-step"><span class="flow-role">第 3 批</span><strong>D 补齐其余六项</strong></li>
+</ol>
+<p class="flow-note">首验：两边跑同一套用例，一边改记录不影响另一边。</p>
+</figure>
+<figure class="flow-diagram" id="plan-c" data-od-id="plan-c" data-flow="plan-c" aria-labelledby="plan-c-heading">
+<figcaption><svg class="vicon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-compass"/></svg><span class="flow-kicker">C 版</span><h3 id="plan-c-heading">先把品牌事件做成任务</h3></figcaption>
+<ol class="flow-chain" role="list" style="--nodes:3">
+  <li class="flow-step"><span class="flow-role">第 1 批</span><strong>D 舆情、热点到策划</strong><svg class="flow-next" viewBox="0 0 20 16" fill="none" aria-hidden="true"><path d="M2 8h15M12 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+  <li class="flow-step"><span class="flow-role">第 2 批</span><strong>标签、圈人、沉默和申诉</strong><svg class="flow-next" viewBox="0 0 20 16" fill="none" aria-hidden="true"><path d="M2 8h15M12 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+  <li class="flow-step"><span class="flow-role">第 3 批</span><strong>补挖掘、建联与 D 准入</strong></li>
+</ol>
+<p class="flow-note">首验：真实品牌事件可追到草案和授权发布；口碑只接本项目策划。</p>
+</figure>
+<details class="appendix">
+<summary><span>三版交付批次、首验与适用条件</span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="m5 7 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+<div class="appendix-body">
+<table class="matrix matrix--compare" role="table">
+<caption class="sr-only">三版方案的首验结果和适用条件</caption>
+<colgroup><col><col><col><col></colgroup>
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">版本</th><th scope="col" role="columnheader">运营从哪里开始</th><th scope="col" role="columnheader">第一个可签字的结果</th><th scope="col" role="columnheader">主要代价／适用条件</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row" class="preferred"><th scope="row" role="rowheader"><strong>A · 按达人走通运营（推荐）</strong></th><td role="cell"><span class="cell-label" aria-hidden="true">运营从哪里开始</span>打开一个候选，看证据、跟进、邀请和准入结果；不必去不同页面猜“这个人现在是什么身份”。</td><td role="cell"><span class="cell-label" aria-hidden="true">第一个可签字的结果</span>D 的一名候选真实入池、本人受邀申请、运营审核、本人获得正确身份；重传或重复审批没有第二份档案。</td><td role="cell"><span class="cell-label" aria-hidden="true">主要代价／适用条件</span>首次验收依赖最少；跨系统相同规则可能要再适配一次。适合本次“真实业务优先”。</td></tr>
+<tr role="row"><th scope="row" role="rowheader"><strong>B · 两边各有一套运营工作台</strong></th><td role="cell"><span class="cell-label" aria-hidden="true">运营从哪里开始</span>两边运营按同一套四项作业清单处理<strong>各自</strong>的候选、跟进、标签和策划；共用验收样例，不共用名单。</td><td role="cell"><span class="cell-label" aria-hidden="true">第一个可签字的结果</span>同一套业务用例在两个独立项目各跑通一次；一边改标签、终止跟进，另一边不变。</td><td role="cell"><span class="cell-label" aria-hidden="true">主要代价／适用条件</span>首轮协调两组运营、口碑目标版本及 IS 接入，成本前置。适合双边四项必须同批交接的情况。</td></tr>
+<tr role="row"><th scope="row" role="rowheader"><strong>C · 按品牌选题组织运营</strong></th><td role="cell"><span class="cell-label" aria-hidden="true">运营从哪里开始</span>D 的内容运营从一条品牌事件开始，判断是要处置还是值得策划，再找人、出草案和发布。口碑从自己的运营简报开始。</td><td role="cell"><span class="cell-label" aria-hidden="true">第一个可签字的结果</span>一条真实来源，在舆情侧有处置结论，在热点侧有采纳或弃用理由；被采纳的能追到草案和授权发布的任务。</td><td role="cell"><span class="cell-label" aria-hidden="true">主要代价／适用条件</span>最早验证内容价值；最依赖来源授权、数据新鲜度和有人负责审内容。适合品牌内容运营是首要目标的项目。</td></tr>
+</tbody>
+</table>
+<section class="plan plan--a" id="plan-a-details" data-od-id="plan-a-details"><h3>A｜按达人走通运营：先证明“人真的进来了”</h3>
+<ol class="stages" role="list"><li><strong>第一批：D 挖掘 → 建联池 → 准入审核。</strong> 外部挖掘智能体交候选，运营点进明细核实理由、跟进并邀请，KOC 本人提交资料；审核单条／批量都能生成同样的本人结果。同期让口碑用自己的授权做一笔收件隔离验证；不把两边记录合并。</li><li><strong>第二批：让进来的人能被正确选用。</strong> D 接 IS 标签、可复用人群包、沉默名单；口碑接自己项目的挖掘、建联和 IS 标签。验收时用同一个 D 人群包做一次打标、一次任务选人，对得上实际名单和版本；拒收用户不会进入本次触达。</li><li><strong>第三批：两边分别接任务策划，D 接任务申诉。</strong> 两边的草案各走自己现有发布入口。D 用一条已审核作品核对申请、裁决、本人进度；结算后分支只产生线下处理工单，原账不动。</li><li><strong>第四批：D 舆情中心＋品牌热点接入策划。</strong> 用首批就已启动对接的真实来源，验证「事件 → 处置／选题 → 既有策划草案」。供应方延期，只延后这两项的验收，不阻断已具备条件的人群链路，也不从一期范围删除。</li></ol>
+<p><strong>如何判断 A 选对了：</strong>首次试点能从名单点到一个真实结果；后续分别观察“有效申请到裁决用时”和“已批准但本人仍无法进入”的数量。如果迟迟拿不到获准试点的 KOC，却已有可用的品牌事件来源、内容团队和现成可投任务的 KOC，应改评 C，而不是做假准入演示。</p>
+</section>
+<section class="plan plan--b" id="plan-b-details" data-od-id="plan-b-details"><h3>B｜双工作台：先把两边共同的四件事做成一致的交付标准</h3>
+<ol class="stages" role="list"><li><strong>第一批：两边各开一条候选与建联队列。</strong> 项目内查重、负责人、拒绝联系、跟进记录采用同一含义。由 D 与口碑运营分别签收，验证“同一平台账号出现在两边时各有自己的记录”。共用的是功能规格和回执格式，不设置跨项目搜索。</li><li><strong>第二批：两边各接 IS 标签和任务策划。</strong> 各拿一份授权的真实标签样例、一条外部策划草案。两个项目分别确认标签落在本项目的人身上、草案采纳不等于发布。发布适配各自的任务系统，不要求两个系统改成同一种任务状态。</li><li><strong>第三批：只在 D 补足另外六项。</strong> 按「准入 → 人群包 → 沉默」「申诉 → 线下处理记录」「舆情中心＋品牌热点 → 策划」三条链验收。口碑复用既有正式用户验两边共同项，不因此新增口碑准入、分群或舆情菜单。</li></ol>
+<p><strong>收益与代价：</strong>两边培训、支持、验收可用同一套用语；代价是第一批就要拿到口碑目标工程、试点运营和测试权限。任一方暂不可用时，另一方可以先签本方，但不能把共同项标为“双边完成”。若没有同批承诺，B 的协调成本不如 A 划算。</p>
+</section>
+<section class="plan plan--c" id="plan-c-details" data-od-id="plan-c-details"><h3>C｜品牌选题优先：先证明“热点能变成一项可发布的任务”</h3>
+<ol class="stages" role="list"><li><strong>第一批：D 接舆情中心、品牌热点、任务策划。</strong> 选一条经授权且可追溯的内容，运营判断要不要处置、能不能用于传播；适合的由外部策划智能体交草案。双平台采纳生成两份待发布配置，未授权前都不能领取。口碑只接本项目策划，可引用自己的活动简报，不借用 D 的热点库。</li><li><strong>第二批：D 接 IS 标签、人群包、沉默和申诉；口碑接本项目 IS 标签。</strong> 用既有合资格 KOC 验选人和任务履约；数据采集晚到、用户拒收或已恢复活跃时不能误发。一次申诉能回到原作品、原任务，结算后的财务结果按线下凭证登记。</li><li><strong>第三批：补齐达人来源。</strong> D 完成挖掘、建联、准入；口碑完成挖掘、建联。将一位新准入 KOC 用于下一项合适任务，不回填已经发布的旧名单。运营可沿一条来源查到最终任务；不额外立项做活动管理平台。</li></ol>
+<p><strong>收益与代价：</strong>内容团队能说清楚某项任务为什么做、从哪来、有没有被采纳；但如果只有自有账号评论或预置热榜，就不能验收品牌热点。没有可用的真实事件源、外部策划方或既有 KOC 时，不选 C。来源接入时间不能拿原型里写的未来日期当供应方承诺。</p>
+</section>
+</div>
+</details>
+</section>
+<section class="chapter" id="scope" data-od-id="scope" aria-labelledby="scope-title">
+<div class="chapter-head"><span class="chapter-no" aria-hidden="true">03</span><h2 id="scope-title">十项功能与现状缺口</h2></div>
+<figure class="data-chart" aria-labelledby="scope-chart-title">
+<figcaption><svg class="vicon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-stack"/></svg><h3 id="scope-chart-title">哪些两边都做</h3></figcaption>
+<dl class="range-chart">
+<div class="range-row"><dt>D 智链</dt><dd><span class="data-number">10</span> 项</dd><dd class="range-track" aria-hidden="true"><span class="range-common"></span><span class="range-common"></span><span class="range-common"></span><span class="range-common"></span><span class="range-d"></span><span class="range-d"></span><span class="range-d"></span><span class="range-d"></span><span class="range-d"></span><span class="range-d"></span></dd></div>
+<div class="range-row"><dt>口碑</dt><dd><span class="data-number">4</span> 项</dd><dd class="range-track" aria-hidden="true"><span class="range-common"></span><span class="range-common"></span><span class="range-common"></span><span class="range-common"></span><span class="range-out"></span><span class="range-out"></span><span class="range-out"></span><span class="range-out"></span><span class="range-out"></span><span class="range-out"></span></dd></div>
+</dl>
+<ul class="chart-legend" role="list"><li><span class="legend-swatch common" aria-hidden="true"></span>两边都做 4 项</li><li><span class="legend-swatch only-d" aria-hidden="true"></span>仅 D 智链 6 项</li><li><span class="legend-swatch out" aria-hidden="true"></span>口碑本期不做</li></ul>
+<p class="chart-caption">每格 1 项，表示一期范围，不是研发进度。</p>
+</figure>
+<div class="scope-map">
+<section class="scope-group"><h3><svg class="vicon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-idcard"/></svg>获客与准入</h3><ul role="list"><li><strong>核心用户挖掘</strong><span class="inline-tag inline-tag--shared">D＋口碑</span></li><li><strong>建联池</strong><span class="inline-tag inline-tag--shared">D＋口碑</span></li><li><strong>准入审核</strong><span class="inline-tag">仅 D 智链</span></li></ul></section>
+<section class="scope-group"><h3><svg class="vicon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-tag"/></svg>标签与人群</h3><ul role="list"><li><strong>标签体系（IS）</strong><span class="inline-tag inline-tag--shared">D＋口碑</span></li><li><strong>人群包管理</strong><span class="inline-tag">仅 D 智链</span></li><li><strong>沉默用户管理</strong><span class="inline-tag">仅 D 智链</span></li></ul></section>
+<section class="scope-group"><h3><svg class="vicon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-article"/></svg>内容与任务</h3><ul role="list"><li><strong>舆情中心</strong><span class="inline-tag">仅 D 智链</span></li><li><strong>品牌热点</strong><span class="inline-tag">仅 D 智链</span></li><li><strong>任务策划</strong><span class="inline-tag inline-tag--shared">D＋口碑</span></li></ul></section>
+<section class="scope-group"><h3><svg class="vicon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-check"/></svg>履约反馈</h3><ul role="list"><li><strong>任务申诉</strong><span class="inline-tag">仅 D 智链</span></li></ul></section>
+</div>
+<details class="appendix">
+<summary><span>逐项现状、可复用资产与交付缺口</span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="m5 7 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+<div class="appendix-body">
+<p>“已有”指本地查到可追踪的实现，不等于已部署。“未见”指在本轮核查范围内未找到对应链路，不代表其他团队或外部系统一定没有。</p>
+<table class="matrix matrix--features" role="table">
+<caption class="sr-only">D 智链与口碑一期功能矩阵</caption>
+<colgroup><col><col><col></colgroup>
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">功能／一期范围</th><th scope="col" role="columnheader">原型与已有代码分别做到哪</th><th scope="col" role="columnheader">一期要补的场景，以及怎样才算通过</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><th scope="row" role="rowheader"><span class="feature-name"><strong>任务申诉</strong></span><span class="scope-tag">仅 D 智链</span></th><td role="cell"><span class="cell-label" aria-hidden="true">原型与已有代码分别做到哪</span>原型能让 KOC 申诉、运营处理，并把正差额反映到待发放；待发放不是到账。后端可对作品人工改判，任务已结束仍可能可审，但<strong>已结算或已作废会拒绝改判</strong>。未见等价的 KOC 申诉工单闭环。</td><td role="cell"><span class="cell-label" aria-hidden="true">一期要补的场景，以及怎样才算通过</span>把申诉对象落实到本人哪次任务、哪条作品或哪笔争议；同一事项有唯一受理记录，能补证、看到理由和处理结果。申诉处理中若原任务已结算，保留原申请并走线上裁决；有正差额由财务线下补发并登记凭证，不重跑整笔奖励。</td></tr>
+<tr role="row"><th scope="row" role="rowheader"><span class="feature-name"><strong>核心用户挖掘</strong></span><span class="scope-tag">D 智链＋口碑</span></th><td role="cell"><span class="cell-label" aria-hidden="true">原型与已有代码分别做到哪</span>原型能建挖掘任务、展示计数，不证明真的找到了这些人。功能分支有候选名单、导入、排除、入池；现有 MCP <strong>接收外部候选</strong>，不启动采集或挖掘。</td><td role="cell"><span class="cell-label" aria-hidden="true">一期要补的场景，以及怎样才算通过</span>区分“执行完成但没找到人”“没执行成功”“找到的全是旧人”。给运营看来源、候选理由、可核验证据，以及实际新增／重复／失败数；同一批重传不得多出人。</td></tr>
+<tr role="row"><th scope="row" role="rowheader"><span class="feature-name"><strong>建联池</strong></span><span class="scope-tag">D 智链＋口碑</span></th><td role="cell"><span class="cell-label" aria-hidden="true">原型与已有代码分别做到哪</span>管理端已有五态：待触达、跟进中、有意向、已建联、建联终止；入池和跟进有记录。<strong>记一次触达不等于消息已送达，已建联也不等于准入。</strong></td><td role="cell"><span class="cell-label" aria-hidden="true">一期要补的场景，以及怎样才算通过</span>未回复和明确拒绝不能同样反复邀约。明确负责人、终止原因、是否可再次联系；在 D，已建联后应能发起或关联准入邀请，而不是直接授予 KOC 身份；口碑本期仅跟进到本项目建联结果。重复入池回到原线索。</td></tr>
+<tr role="row"><th scope="row" role="rowheader"><span class="feature-name"><strong>准入审核</strong></span><span class="scope-tag">仅 D 智链</span></th><td role="cell"><span class="cell-label" aria-hidden="true">原型与已有代码分别做到哪</span>原型有受邀进入的 C 端流程。现实里，线索变为已建联只更新线索和日志；现有小程序登录检查的是<strong>已启用的身份名单</strong>。作品审核也不是人员准入。</td><td role="cell"><span class="cell-label" aria-hidden="true">一期要补的场景，以及怎样才算通过</span>交代“候选用平台账号标识，正式 KOC 用哪个用户标识”。首次受邀但尚无账号、已是 KOC、同人两个平台、重复审批、邀请过期、被退回补资料，都要有出口。批准后本人能以正确身份进入；仅建联不能获得资格。</td></tr>
+<tr role="row"><th scope="row" role="rowheader"><span class="feature-name"><strong>人群包管理</strong></span><span class="scope-tag">仅 D 智链</span></th><td role="cell"><span class="cell-label" aria-hidden="true">原型与已有代码分别做到哪</span>原型能保存包，但新建包与打标签选包并非读同一份名单。代码有任务内按条件选人：指定成员保存到单个任务，全员任务则动态取人；两者都不是可跨任务复用的人群包。</td><td role="cell"><span class="cell-label" aria-hidden="true">一期要补的场景，以及怎样才算通过</span>一个包同时给打标和策划使用时，应能对上成员和版本。分清“现在预估多少人”和“这次实际用了谁”；刷新规则不能悄悄改掉已发布任务的历史名单。不要借此改掉现有全员任务的动态规则。</td></tr>
+<tr role="row"><th scope="row" role="rowheader"><span class="feature-name"><strong>标签体系（IS）</strong></span><span class="scope-tag">D 智链＋口碑</span></th><td role="cell"><span class="cell-label" aria-hidden="true">原型与已有代码分别做到哪</span>原型能新增本地标签；D 侧有企微标签及按手机号关联的人群，口碑有本地标签／名单导入。<strong>这些不能证明 IS 已接通</strong>，也不能把 KOC 身份当运营标签。</td><td role="cell"><span class="cell-label" aria-hidden="true">一期要补的场景，以及怎样才算通过</span>先向 IS 区分两样东西：它给的是“标签有哪些”，还是还给“谁有哪些标签”？明确稳定编码、人员对应方式、改名／停用、人工纠错及是否允许回写。AI 提议打标与修改 IS 正式数据不是同一权限。</td></tr>
+<tr role="row"><th scope="row" role="rowheader"><span class="feature-name"><strong>沉默用户管理</strong></span><span class="scope-tag">仅 D 智链</span></th><td role="cell"><span class="cell-label" aria-hidden="true">原型与已有代码分别做到哪</span>原型可勾选黑名单／七天防重，演示发送逻辑却把所选人统一记作“已触达”。真实代码有领取、提交作品等行为记录，但未见完整的沉默识别、唤醒、移出流程；运营跟进时间也不是 KOC 活跃时间。</td><td role="cell"><span class="cell-label" aria-hidden="true">一期要补的场景，以及怎样才算通过</span>写清对谁、多少天、哪些本人行为算活跃，以及数据延迟怎么处理。新入驻尚无机会参与、已恢复活跃、明确拒收、最近已触达的人分别处理。识别、允许发送、实际送达、唤醒成功是四个不同结果。</td></tr>
+<tr role="row"><th scope="row" role="rowheader"><span class="feature-name"><strong>任务策划</strong></span><span class="scope-tag">D 智链＋口碑</span></th><td role="cell"><span class="cell-label" aria-hidden="true">原型与已有代码分别做到哪</span>原型里采纳选题后补封面，多平台拆成多个<strong>待发布</strong>任务，不能重复采纳。同一动作若直接调用现有正式建单，投放期内可立即进入进行中。口碑已有任务能力不等于已有同一套策划审批。</td><td role="cell"><span class="cell-label" aria-hidden="true">一期要补的场景，以及怎样才算通过</span>策划交付可编辑草案，列明来源、人群、平台、任务规则、预算和有效期。单独授权发布；未确认即使到了投放时间也不能领。一个平台发布失败只处理该平台，不重复创建其他子任务。</td></tr>
+<tr role="row"><th scope="row" role="rowheader"><span class="feature-name"><strong>舆情中心</strong></span><span class="scope-tag">仅 D 智链</span></th><td role="cell"><span class="cell-label" aria-hidden="true">原型与已有代码分别做到哪</span>数据服务有评论舆情的监测和处置基础，不等于全网事件中心。原型“转为选题”只提示成功，没有生成策划可读的记录。原型还把舆情能力接入标在 <strong>2027 年 4–5 月</strong>，不能据此推定数据源本期已就绪。本期仍按真实接入验收，拿不到授权来源则标为依赖未就绪。</td><td role="cell"><span class="cell-label" aria-hidden="true">一期要补的场景，以及怎样才算通过</span>从可授权的数据源取到证据，保留原文出处、时间、品牌相关性；同一事件多条内容能归到一起。指派给谁、如何关闭、能否转选题都可查；高风险负面事件先走处置，不默认当营销素材。</td></tr>
+<tr role="row"><th scope="row" role="rowheader"><span class="feature-name"><strong>品牌热点</strong></span><span class="scope-tag">仅 D 智链</span></th><td role="cell"><span class="cell-label" aria-hidden="true">原型与已有代码分别做到哪</span>原型可找到 B 端公域热榜和 C 端热门帖子，<strong>未见可替代品牌热点运营的同一入口</strong>。代码有已有视频话题、人工配置榜单、热门素材等基础；热榜不等于品牌可用的机会。</td><td role="cell"><span class="cell-label" aria-hidden="true">一期要补的场景，以及怎样才算通过</span>和舆情共用采集，但分别回答“要不要处置”“值不值得策划”。热点给出品牌关联理由、时效和证据；同一事件可关联同一来源，采纳后能追到具体草案。外品牌热搜不因热度高就入选。</td></tr>
+</tbody>
+</table>
+</div>
+</details>
+</section>
+<section class="chapter" id="scenarios" data-od-id="scenarios" aria-labelledby="scenarios-title">
+<div class="chapter-head"><span class="chapter-no" aria-hidden="true">04</span><h2 id="scenarios-title">业务规则与验收反例</h2></div>
+<nav class="flow-index" aria-label="业务流程目录"><a href="#flow-admission">达人准入</a><a href="#flow-appeal">申诉分支</a><a href="#flow-audience">标签与圈人</a><a href="#flow-silence">沉默唤醒</a><a href="#flow-opinion">舆情与热点</a><a href="#flow-publish">策划发布</a></nav>
+<figure class="flow-diagram" id="flow-admission" data-od-id="flow-admission" data-flow="flow-admission" aria-labelledby="flow-admission-heading">
+<figcaption><svg class="vicon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-idcard"/></svg><span class="flow-kicker">人员 · D 智链</span><h3 id="flow-admission-heading">建联后，怎么成为正式 KOC</h3></figcaption>
+<ol class="flow-chain" role="list" style="--nodes:3">
+  <li class="flow-step"><span class="flow-role icon-label"><svg class="vicon vicon--small" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-spark"/></svg>外部智能体</span><strong>提交候选</strong><svg class="flow-next" viewBox="0 0 20 16" fill="none" aria-hidden="true"><path d="M2 8h15M12 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+  <li class="flow-step"><span class="flow-role icon-label"><svg class="vicon vicon--small" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-clipboard"/></svg>运营</span><strong>核验、建联并邀请</strong><svg class="flow-next" viewBox="0 0 20 16" fill="none" aria-hidden="true"><path d="M2 8h15M12 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+  <li class="flow-step"><span class="flow-role icon-label"><svg class="vicon vicon--small" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-person"/></svg>KOC 本人</span><strong>受邀提交资料</strong></li>
+</ol>
+<div class="junction"><svg class="junction-stem" viewBox="0 0 100 20" preserveAspectRatio="none" fill="none" aria-hidden="true"><path class="stem-wide" d="M84 0v8H50v12"/><path class="stem-narrow" d="M50 0v20"/></svg><p class="junction-label">运营准入审核</p><svg class="junction-lines" viewBox="0 0 100 26" preserveAspectRatio="none" fill="none" aria-hidden="true"><path d="M50 0v10M25 25V10h50v15" stroke="currentColor" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg>
+<dl class="junction-results">
+  <div><dt>通过</dt><dd>生成或关联唯一档案，本人可见</dd></div>
+  <div><dt>退回或拒绝</dt><dd>补资料或说明理由，不授予身份</dd></div>
+</dl></div>
+<p class="flow-note">候选重传不建新档；单条和批量审核结果一致。口碑一期止于本项目建联。</p>
+</figure>
+<figure class="flow-diagram" id="flow-appeal" data-od-id="flow-appeal" data-flow="flow-appeal" aria-labelledby="flow-appeal-heading">
+<figcaption><svg class="vicon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-wallet"/></svg><span class="flow-kicker">财务 · D 智链</span><h3 id="flow-appeal-heading">申诉成立后，按结算状态分流</h3></figcaption>
+<ol class="flow-chain" role="list" style="--nodes:3">
+  <li class="flow-step"><span class="flow-role icon-label"><svg class="vicon vicon--small" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-person"/></svg>KOC 本人</span><strong>提交申诉与证据</strong><svg class="flow-next" viewBox="0 0 20 16" fill="none" aria-hidden="true"><path d="M2 8h15M12 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+  <li class="flow-step"><span class="flow-role icon-label"><svg class="vicon vicon--small" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-clipboard"/></svg>审核人</span><strong>线上裁决</strong><svg class="flow-next" viewBox="0 0 20 16" fill="none" aria-hidden="true"><path d="M2 8h15M12 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+  <li class="flow-step"><span class="flow-role icon-label"><svg class="vicon vicon--small" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-clock"/></svg>裁决落地时</span><strong>查看原任务状态</strong></li>
+</ol>
+<div class="junction"><svg class="junction-stem" viewBox="0 0 100 20" preserveAspectRatio="none" fill="none" aria-hidden="true"><path class="stem-wide" d="M84 0v8H50v12"/><path class="stem-narrow" d="M50 0v20"/></svg><p class="junction-label">原任务已结算？</p><svg class="junction-lines" viewBox="0 0 100 26" preserveAspectRatio="none" fill="none" aria-hidden="true"><path d="M50 0v10M25 25V10h50v15" stroke="currentColor" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg>
+<dl class="junction-results">
+  <div><dt>未结算</dt><dd>按现有审核规则改判</dd></div>
+  <div><dt>已结算且有正差额</dt><dd>财务线下补发，线上登记凭证</dd></div>
+</dl></div>
+<p class="flow-note">驳回或无正差额，不派线下补发。已结算的原账不动，线下补差不计入可提现余额。</p>
+<div class="number-example" aria-label="结算后申诉计算示例">
+  <div class="example-head"><svg class="vicon vicon--small" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-wallet"/></svg><strong>该补多少？</strong><span class="sample-label">示意金额</span></div>
+  <div class="amount-grid" role="list">
+    <div role="listitem"><span class="flow-role">裁决应得</span><br><span class="data-number">100</span> 元</div>
+    <span class="amount-sign" aria-hidden="true">−</span>
+    <div role="listitem"><span class="flow-role">原单已结算</span><br><span class="data-number">80</span> 元</div>
+    <span class="amount-sign" aria-hidden="true">=</span>
+    <div role="listitem"><span class="flow-role">线下补差</span><br><span class="data-number data-number--focus">20</span> 元</div>
+  </div>
+  <p class="chart-caption">财务只线下处理 20 元；系统记录凭证，不发第二笔收益。</p>
+</div>
+</figure>
+<figure class="flow-diagram" id="flow-audience" data-od-id="flow-audience" data-flow="flow-audience" aria-labelledby="flow-audience-heading">
+<figcaption><svg class="vicon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-tag"/></svg><span class="flow-kicker">人群 · D 智链</span><h3 id="flow-audience-heading">圈出来的人，怎么用到任务里</h3></figcaption>
+<ol class="flow-chain" role="list" style="--nodes:4">
+  <li class="flow-step"><span class="flow-role">来源</span><strong>IS 标签与 AI 建议</strong><svg class="flow-next" viewBox="0 0 20 16" fill="none" aria-hidden="true"><path d="M2 8h15M12 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+  <li class="flow-step"><span class="flow-role icon-label"><svg class="vicon vicon--small" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-clipboard"/></svg>运营</span><strong>核对本项目成员</strong><svg class="flow-next" viewBox="0 0 20 16" fill="none" aria-hidden="true"><path d="M2 8h15M12 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+  <li class="flow-step"><span class="flow-role icon-label"><svg class="vicon vicon--small" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-people"/></svg>人群包</span><strong>保存规则或名单</strong><svg class="flow-next" viewBox="0 0 20 16" fill="none" aria-hidden="true"><path d="M2 8h15M12 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+  <li class="flow-step"><span class="flow-role icon-label"><svg class="vicon vicon--small" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-people"/></svg>任务用包</span><strong>记录实际使用版本</strong></li>
+</ol>
+<p class="flow-note">历史任务名单不随标签变化改写；两边 IS 人员关系各自维护。</p>
+</figure>
+<figure class="flow-diagram" id="flow-silence" data-od-id="flow-silence" data-flow="flow-silence" aria-labelledby="flow-silence-heading">
+<figcaption><svg class="vicon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-clock"/></svg><span class="flow-kicker">人群 · D 智链</span><h3 id="flow-silence-heading">识别沉默之后，能不能触达</h3></figcaption>
+<ol class="flow-chain" role="list" style="--nodes:3">
+  <li class="flow-step"><span class="flow-role icon-label"><svg class="vicon vicon--small" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-clock"/></svg>行为数据</span><strong>看领取、提交等行为</strong><svg class="flow-next" viewBox="0 0 20 16" fill="none" aria-hidden="true"><path d="M2 8h15M12 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+  <li class="flow-step"><span class="flow-role icon-label"><svg class="vicon vicon--small" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-spark"/></svg>外部智能体</span><strong>交回名单与依据</strong><svg class="flow-next" viewBox="0 0 20 16" fill="none" aria-hidden="true"><path d="M2 8h15M12 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+  <li class="flow-step"><span class="flow-role icon-label"><svg class="vicon vicon--small" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-clipboard"/></svg>运营</span><strong>发送前重检</strong></li>
+</ol>
+<div class="junction"><svg class="junction-stem" viewBox="0 0 100 20" preserveAspectRatio="none" fill="none" aria-hidden="true"><path class="stem-wide" d="M84 0v8H50v12"/><path class="stem-narrow" d="M50 0v20"/></svg><p class="junction-label">最新状态允许触达？</p><svg class="junction-lines" viewBox="0 0 100 26" preserveAspectRatio="none" fill="none" aria-hidden="true"><path d="M50 0v10M25 25V10h50v15" stroke="currentColor" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg>
+<dl class="junction-results">
+  <div><dt>已活跃、拒收或防重命中</dt><dd>跳过，记录原因</dd></div>
+  <div><dt>仍符合触达条件</dt><dd>走获准渠道，分别记送达与本人回流</dd></div>
+</dl></div>
+<p class="flow-note">观察期和有效行为由运营确认；不自动群发，发送不等于唤醒。</p>
+</figure>
+<figure class="flow-diagram" id="flow-opinion" data-od-id="flow-opinion" data-flow="flow-opinion" aria-labelledby="flow-opinion-heading">
+<figcaption><svg class="vicon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-split"/></svg><span class="flow-kicker">内容 · D 智链</span><h3 id="flow-opinion-heading">同一条来源，两种运营用途</h3></figcaption>
+<ol class="flow-chain" role="list" style="--nodes:3">
+  <li class="flow-step"><span class="flow-role">输入</span><strong>授权的品牌事件</strong><svg class="flow-next" viewBox="0 0 20 16" fill="none" aria-hidden="true"><path d="M2 8h15M12 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+  <li class="flow-step"><span class="flow-role icon-label"><svg class="vicon vicon--small" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-spark"/></svg>采集智能体</span><strong>回传来源、时间与证据</strong><svg class="flow-next" viewBox="0 0 20 16" fill="none" aria-hidden="true"><path d="M2 8h15M12 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+  <li class="flow-step"><span class="flow-role icon-label"><svg class="vicon vicon--small" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-clipboard"/></svg>运营</span><strong>去重并判断品牌相关性</strong></li>
+</ol>
+<div class="junction"><svg class="junction-stem" viewBox="0 0 100 20" preserveAspectRatio="none" fill="none" aria-hidden="true"><path class="stem-wide" d="M84 0v8H50v12"/><path class="stem-narrow" d="M50 0v20"/></svg><p class="junction-label">可以处置，也可以策划</p><svg class="junction-lines" viewBox="0 0 100 26" preserveAspectRatio="none" fill="none" aria-hidden="true"><path d="M50 0v10M25 25V10h50v15" stroke="currentColor" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg>
+<dl class="junction-results">
+  <div><dt>舆情中心</dt><dd>指派处理、记录结果并关闭</dd></div>
+  <div><dt>品牌热点</dt><dd>标明机会与有效期，采纳后生成草案</dd></div>
+</dl></div>
+<p class="flow-note">两条线可并存；高风险负面先处置，不自动转为宣传。</p>
+</figure>
+<figure class="flow-diagram" id="flow-publish" data-od-id="flow-publish" data-flow="flow-publish" aria-labelledby="flow-publish-heading">
+<figcaption><svg class="vicon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-send"/></svg><span class="flow-kicker">任务 · D＋口碑</span><h3 id="flow-publish-heading">草案确认，不等于发布</h3></figcaption>
+<ol class="flow-chain" role="list" style="--nodes:3">
+  <li class="flow-step"><span class="flow-role icon-label"><svg class="vicon vicon--small" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-spark"/></svg>外部智能体</span><strong>交结构化草案</strong><svg class="flow-next" viewBox="0 0 20 16" fill="none" aria-hidden="true"><path d="M2 8h15M12 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+  <li class="flow-step"><span class="flow-role icon-label"><svg class="vicon vicon--small" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-clipboard"/></svg>运营</span><strong>补人群、平台、预算</strong><svg class="flow-next" viewBox="0 0 20 16" fill="none" aria-hidden="true"><path d="M2 8h15M12 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+  <li class="flow-step"><span class="flow-role icon-label"><svg class="vicon vicon--small" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-check"/></svg>授权人</span><strong>核对发布条件</strong></li>
+</ol>
+<div class="junction"><svg class="junction-stem" viewBox="0 0 100 20" preserveAspectRatio="none" fill="none" aria-hidden="true"><path class="stem-wide" d="M84 0v8H50v12"/><path class="stem-narrow" d="M50 0v20"/></svg><p class="junction-label">发布授权已确认？</p><svg class="junction-lines" viewBox="0 0 100 26" preserveAspectRatio="none" fill="none" aria-hidden="true"><path d="M50 0v10M25 25V10h50v15" stroke="currentColor" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg>
+<dl class="junction-results">
+  <div><dt>未授权</dt><dd>留在待发布，KOC 不能领取</dd></div>
+  <div><dt>已授权</dt><dd>按平台发布，只重试失败平台</dd></div>
+</dl></div>
+<p class="flow-note">两边各走本项目发布入口，不共用草案和任务。</p>
+</figure>
+<details class="appendix">
+<summary><span>完整处理规则、申诉示例与现场验收反例</span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="m5 7 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+<div class="appendix-body">
+<h3>正常怎么走，异常谁处理</h3>
+<table class="matrix matrix--rules" role="table">
+<caption class="sr-only">共用产品规则与异常处理</caption>
+<colgroup><col><col><col></colgroup>
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">场景／负责人</th><th scope="col" role="columnheader">正常路径</th><th scope="col" role="columnheader">异常时怎么告诉运营或 KOC</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><th scope="row" role="rowheader">候选与准入／项目运营、审核人、KOC</th><td role="cell"><span class="cell-label" aria-hidden="true">正常路径</span>候选 → 建联线索 → 邀请 → 待审核 → 通过／退回／拒绝。本人看自己的邀请和结果；候选账号与正式用户有可核验的关联。</td><td role="cell"><span class="cell-label" aria-hidden="true">异常时怎么告诉运营或 KOC</span>重传回原记录；已是本项目 KOC 不重复建档。明确拒绝停止该项目后续邀约。邀请码过期可按规则重邀；单条与批量审核不能一边建档一边只移出列表。口碑一期在建联记录收口，不复制 D 的准入流程。</td></tr>
+<tr role="row"><th scope="row" role="rowheader">标签与选人／IS 对接方、项目运营</th><td role="cell"><span class="cell-label" aria-hidden="true">正常路径</span>IS 给稳定标签编码和版本；人群包保存规则或选定名单，使用时记录本次成员版本。AI 建议、IS 正式关系和人工纠错区分来源。</td><td role="cell"><span class="cell-label" aria-hidden="true">异常时怎么告诉运营或 KOC</span>IS 改名按编码对上；停用标签提示重选。无权读取、无法对应到本项目的人不能混入名单。已发布任务保留历史选人结果；撤回同意／拒收仍在实际触达前拦截。</td></tr>
+<tr role="row"><th scope="row" role="rowheader">沉默与唤醒／D 运营</th><td role="cell"><span class="cell-label" aria-hidden="true">正常路径</span>建议优先用领取、提交等 KOC 本人业务行为判断；记录识别时间、最近有效行为、原因。运营从名单复核后再决定是否使用已有获准渠道。</td><td role="cell"><span class="cell-label" aria-hidden="true">异常时怎么告诉运营或 KOC</span>新准入且观察期不足、没有活动机会、刚刚恢复、已拒收，分别标记或排除。没有渠道回执只显示“已登记跟进／待回执”，不叫“送达”；没有新的有效行为不叫“唤醒”。一期不因识别智能体而附带采购短信或自动群发。</td></tr>
+<tr role="row"><th scope="row" role="rowheader">策划与发布／项目运营、发布授权人</th><td role="cell"><span class="cell-label" aria-hidden="true">正常路径</span>外部智能体交可编辑草案；运营补齐人群、平台、时间、素材与预算；授权人发布。一个选题可拆多个单平台任务，保留各自结果。</td><td role="cell"><span class="cell-label" aria-hidden="true">异常时怎么告诉运营或 KOC</span>草案过期／预算未定／渠道配置缺失时列出哪个平台不能发。部分成功仅处理失败的平台。草案撤回不静默撤销已发布任务，后者走本项目已有规则。</td></tr>
+<tr role="row"><th scope="row" role="rowheader">申诉／KOC、审核人、财务</th><td role="cell"><span class="cell-label" aria-hidden="true">正常路径</span>本人提交并关联作品 → 受理或补证 → 裁决并告知理由。<strong>裁决落地时再看结算状态</strong>。未结算建议复用现有改判规则；已结算且有正差额，进入“待线下补发 → 财务登记处理凭证 → 已登记线下处理”。</td><td role="cell"><span class="cell-label" aria-hidden="true">异常时怎么告诉运营或 KOC</span>跨结算时保留同一申诉单，不让 KOC 重提。零差额不派财务工单；线下失败保持待处理并记录原因。按申诉单号与原奖励核对，财务登记处理人、金额、时间及凭证引用，避免重复经手；凭证仅授权人可见。系统不把登记当成银行到账证明，不改原余额或提现。</td></tr>
+<tr role="row"><th scope="row" role="rowheader">舆情与热点／D 舆情运营、内容运营</th><td role="cell"><span class="cell-label" aria-hidden="true">正常路径</span>同一条来源可关联两个对象：舆情工单解决“谁处理、处理完没”；热点卡解决“为何与品牌有关、何时失效、是否值得策划”。</td><td role="cell"><span class="cell-label" aria-hidden="true">异常时怎么告诉运营或 KOC</span>负面事件可只处置不推广；同一事件多篇内容保留来源但不重复建草案。来源撤回或过期，未发布草案提示复核；外部断供显示最后更新，不以空列表表示“无舆情”。</td></tr>
+</tbody>
+</table><aside class="callout" aria-label="申诉对账示例"><p><strong>申诉对账例子（示意，不是真实账务）：</strong>原单已结算 80 元，裁决应得 100 元。KOC 先看到“申诉成立，20 元待线下处理”；财务按申诉单核对并在线下办理 20 元，回来登记凭证。系统保留原单 80 元，不自动发 100 元或 20 元，也不新增可提现余额。重复打开这张工单只看到同一条处理记录。</p></aside>
+<h3>原型与实现之间的反例</h3>
+<p><strong>10 项中有 9 项能找到对应界面，缺的是“品牌热点”的独立业务入口；不是“9 项已开发完成”。</strong> 例如：</p>
+<ol><li><strong>挖掘任务可以有数字、没有人。</strong> 原型设上限 500，演示计数可显示新增 450；点击查看该任务产出，却没有对应的候选明细可入池。验收应现场从新增数点到明细，而不是截图看计数。<code>KOX系统原型.html:9366–9379、6940–6942</code>。</li><li><strong>同一份准入申请，点单条和批量会得到不同身份。</strong> 原型单条通过会更新邀请、线索并建 KOC 档案；批量通过只把申请移出后台队列，C 端仍可能待审。两条入口必须产出相同终态、同一份档案和可见的本人结果。<code>:9110–9121、9152–9159、7962–7965</code>。</li><li><strong>沉默名单的原型范围比需求表更大。</strong> 演示里还有潜客、保客和员工；不能沿用名单就给所有人发消息。一期默认只对当前项目有资格且允许触达的 KOC 执行。<code>:3823–3835、3848–3868</code>。</li><li><strong>两套系统的“草稿”起点不同。</strong> 新护卫军工程已有<span class="source-ref">草稿、材料解析与发布 <span class="source-path" title="../huweijunnew/后端工程/partner-platform/partner-assignment-service/src/main/java/com/dndc/partner/assignment/service/impl/TaskServiceImpl.java:95">（口碑新工程，<code>TaskServiceImpl.java:95</code>）</span></span>；解析的是运营提供的聊天文本或附件，不是热点自动策划。若它是口碑的目标版本，可复用下游草稿与发布，而不能把这条能力直接记到 D 智链名下。</li></ol><h3>现场演练四个跨功能场景</h3>
+<table class="matrix matrix--checks" role="table">
+<caption class="sr-only">跨功能验收用例</caption>
+<colgroup><col><col><col></colgroup>
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">拿什么来验</th><th scope="col" role="columnheader">不能接受的结果</th><th scope="col" role="columnheader">应该能对上的结果</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><th scope="row" role="rowheader">同一平台账号被智能体送来两次；运营已跟进，随后这个人用另一个平台申请准入</th><td role="cell"><span class="cell-label" aria-hidden="true">不能接受的结果</span>重复联系；或仅凭相似昵称自动并人为一个正式 KOC</td><td role="cell"><span class="cell-label" aria-hidden="true">应该能对上的结果</span>重传返回旧候选或明确跳过；跨平台归并有本人或运营可核验依据；D 的准入决定与本项目线索记录可互查；口碑的记录或身份不受这次决定影响。</td></tr>
+<tr role="row"><th scope="row" role="rowheader">KOC 在结算前提交申诉，运营处理时原任务已经结算</th><td role="cell"><span class="cell-label" aria-hidden="true">不能接受的结果</span>页面显示胜诉，账上没变化；或把已发的整笔再发一次</td><td role="cell"><span class="cell-label" aria-hidden="true">应该能对上的结果</span>展示原奖励、裁决、正差额和线下补发进度；复用同一申诉单，原账保留，财务线下处理后登记凭证，不触发系统自动发放。</td></tr>
+<tr role="row"><th scope="row" role="rowheader">AI 圈包时某人已沉默，发送前此人提交作品；另有人已拒收或七天内刚收到消息</th><td role="cell"><span class="cell-label" aria-hidden="true">不能接受的结果</span>三个人都被显示为“触达成功”，之后运营用这个数算唤醒率</td><td role="cell"><span class="cell-label" aria-hidden="true">应该能对上的结果</span>历史选人版本仍可解释，执行前重新检查最新排除条件；分列实际发送、跳过及原因；唤醒率用真实回流事件而非运营点过按钮。</td></tr>
+<tr role="row"><th scope="row" role="rowheader">同条热点同时进入舆情和品牌热点，运营双击采纳一个双平台选题</th><td role="cell"><span class="cell-label" aria-hidden="true">不能接受的结果</span>只弹“成功”却找不到草案；或建出重复任务，在预算确认前已能领取</td><td role="cell"><span class="cell-label" aria-hidden="true">应该能对上的结果</span>两个视图关联同一来源，保留不同处理目的；采纳回到唯一草案或既有结果；授权发布后才出现应有的单平台任务。</td></tr>
+</tbody>
+</table>
+</div>
+</details>
+</section>
+<section class="chapter" id="mcp" data-od-id="mcp" aria-labelledby="mcp-title">
+<div class="chapter-head"><span class="chapter-no" aria-hidden="true">05</span><h2 id="mcp-title">MCP 接入与回执</h2></div>
+<figure class="flow-diagram" id="flow-mcp" data-od-id="flow-mcp" data-flow="flow-mcp" aria-labelledby="flow-mcp-heading">
+<figcaption><svg class="vicon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-plug"/></svg><span class="flow-kicker">系统交接 · D 智链 6 种 / 口碑 3 种</span><h3 id="flow-mcp-heading">智能体怎么把结果交给 KOX</h3></figcaption>
+<ol class="flow-chain" role="list" style="--nodes:4">
+  <li class="flow-step"><span class="flow-role icon-label"><svg class="vicon vicon--small" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-spark"/></svg>外部智能体</span><strong>按授权产出结果</strong><svg class="flow-next" viewBox="0 0 20 16" fill="none" aria-hidden="true"><path d="M2 8h15M12 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+  <li class="flow-step"><span class="flow-role icon-label"><svg class="vicon vicon--small" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-plug"/></svg>MCP 边界</span><strong>校验项目、权限与批次</strong><svg class="flow-next" viewBox="0 0 20 16" fill="none" aria-hidden="true"><path d="M2 8h15M12 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+  <li class="flow-step"><span class="flow-role icon-label"><svg class="vicon vicon--small" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-stack"/></svg>KOX 项目内</span><strong>保存对应业务记录</strong><svg class="flow-next" viewBox="0 0 20 16" fill="none" aria-hidden="true"><path d="M2 8h15M12 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+  <li class="flow-step"><span class="flow-role icon-label"><svg class="vicon vicon--small" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-inbox"/></svg>回执</span><strong>新增、重复或失败</strong></li>
+</ol>
+<p class="flow-note">未收到回传不等于零结果。D 智链舆情中心和品牌热点共用一种采集能力。</p>
+<div class="number-example" aria-label="候选回执的示意数据">
+  <div class="example-head"><svg class="vicon vicon--small" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-inbox"/></svg><strong>这一批交了 5 条候选</strong><span class="sample-label">示意数据</span></div>
+  <div class="sample-track" aria-hidden="true"><span class="sample-add"></span><span class="sample-add"></span><span class="sample-add"></span><span class="sample-skip"></span><span class="sample-invalid"></span></div>
+  <dl class="sample-grid">
+    <div><dt>新增候选</dt><dd><span class="data-number">3</span> 条</dd></div>
+    <div><dt>重复跳过</dt><dd><span class="data-number">1</span> 条</dd></div>
+    <div><dt>校验失败</dt><dd><span class="data-number">1</span> 条</dd></div>
+  </dl>
+  <p class="chart-caption">3＋1＋1＝5。重复不覆盖，失败条目补齐必填字段后再交。</p>
+</div>
+</figure>
+<ul class="compact-list" role="list"><li><span>挖掘：候选及证据</span><span class="inline-tag">D＋口碑</span></li><li><span>圈人：规则与包草案</span><span class="inline-tag">仅 D 智链</span></li><li><span>打标签：建议与依据</span><span class="inline-tag">D＋口碑</span></li><li><span>沉默：判定窗口与名单</span><span class="inline-tag">仅 D 智链</span></li><li><span>策划：可编辑草案</span><span class="inline-tag">D＋口碑</span></li><li><span>舆情热点：来源事件</span><span class="inline-tag">仅 D 智链</span></li></ul>
+<details class="appendix">
+<summary><span>六种能力的对接产出与责任边界</span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="m5 7 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+<div class="appendix-body">
+<p>MCP 在这里指<strong>让智能体按约定取数或交回结果的一组工具</strong>，不包含自研算法或调度外部任务。<strong>验收按项目分别记：D 智链验 6 种，口碑验 3 种（挖掘、打标签、策划），共 9 个“项目 × 能力”组合，并非要建 9 个服务。</strong> D 的舆情热点采集只算一种能力，但同一真实来源须在舆情处置和热点策划两个场景分别看得到结果。</p>
+<table class="matrix matrix--mcp" role="table">
+<caption class="sr-only">六种智能体能力的接入验收</caption>
+<colgroup><col><col><col></colgroup>
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">智能体</th><th scope="col" role="columnheader">至少有一个运营可验证的产出</th><th scope="col" role="columnheader">不应默认交给智能体的决定</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><th scope="row" role="rowheader"><span class="feature-name">挖掘</span><span class="scope-tag">D 智链＋口碑</span></th><td role="cell"><span class="cell-label" aria-hidden="true">至少有一个运营可验证的产出</span>批量交候选，附来源和理由，返回逐条新增／跳过／失败；D 侧现有 <code>submit_kox_candidates</code> 是这个边界内的起点。</td><td role="cell"><span class="cell-label" aria-hidden="true">不应默认交给智能体的决定</span>自动发邀约、跨系统合并个人身份。</td></tr>
+<tr role="row"><th scope="row" role="rowheader"><span class="feature-name">AI 圈人</span><span class="scope-tag">仅 D 智链</span></th><td role="cell"><span class="cell-label" aria-hidden="true">至少有一个运营可验证的产出</span>在允许的人群和标签范围内，交回圈选条件、预估人数和可复核的包草案。</td><td role="cell"><span class="cell-label" aria-hidden="true">不应默认交给智能体的决定</span>自动扩大权限、直接改变已发布任务成员。</td></tr>
+<tr role="row"><th scope="row" role="rowheader"><span class="feature-name">AI 打标签</span><span class="scope-tag">D 智链＋口碑</span></th><td role="cell"><span class="cell-label" aria-hidden="true">至少有一个运营可验证的产出</span>按约定版本的标签编码交回“人、建议标签、依据”，能拒绝、纠错和追溯。</td><td role="cell"><span class="cell-label" aria-hidden="true">不应默认交给智能体的决定</span>用自然语言同名覆盖 IS 正式标签，未经约定回写 IS。</td></tr>
+<tr role="row"><th scope="row" role="rowheader"><span class="feature-name">AI 识别沉默</span><span class="scope-tag">仅 D 智链</span></th><td role="cell"><span class="cell-label" aria-hidden="true">至少有一个运营可验证的产出</span>提交名单时说清最近有效行为、计算窗口、识别时间和排除原因。</td><td role="cell"><span class="cell-label" aria-hidden="true">不应默认交给智能体的决定</span>把识别名单直接当短信收件人或把“发送”当“送达”。</td></tr>
+<tr role="row"><th scope="row" role="rowheader"><span class="feature-name">任务策划</span><span class="scope-tag">D 智链＋口碑</span></th><td role="cell"><span class="cell-label" aria-hidden="true">至少有一个运营可验证的产出</span>按指定平台交付结构化草案；运营能编辑、采纳，并追到最终发布结果。</td><td role="cell"><span class="cell-label" aria-hidden="true">不应默认交给智能体的决定</span>直接承诺预算、发布任务、发奖。</td></tr>
+<tr role="row"><th scope="row" role="rowheader"><span class="feature-name">舆情热点采集</span><span class="scope-tag">仅 D 智链</span></th><td role="cell"><span class="cell-label" aria-hidden="true">至少有一个运营可验证的产出</span>同一个来源事件可提供给两个业务视图；带来源、采集时间、去重依据，断供或过期可见。</td><td role="cell"><span class="cell-label" aria-hidden="true">不应默认交给智能体的决定</span>自动公开回应负面舆情，或自动作为品牌宣传发布。</td></tr>
+</tbody>
+</table>
+<p><strong>共同验收：</strong>知道是哪个项目、哪个智能体、哪一次任务；只读和可写动作分开；超时后重试不会多出第二条业务记录；零结果、部分失败、来源不可用分别回报。现有 KOX MCP 在本地只注册候选提交工具，写入人使用通用 <code>mcp-agent</code>；不能用这一个工具证明六种能力均可用，也不能由此推断线上鉴权或部署情况。</p>
+</div>
+</details>
+</section>
+<section class="chapter" id="delivery" data-od-id="delivery" aria-labelledby="delivery-title">
+<div class="chapter-head"><span class="chapter-no" aria-hidden="true">06</span><h2 id="delivery-title">如何签收与启动排期</h2></div>
+<figure class="flow-diagram" id="flow-delivery" data-od-id="flow-delivery" data-flow="flow-delivery" aria-labelledby="flow-delivery-heading">
+<figcaption><svg class="vicon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-check"/></svg><span class="flow-kicker">试点 · 分系统签收</span><h3 id="flow-delivery-heading">从真实样本到业务签收</h3></figcaption>
+<ol class="flow-chain" role="list" style="--nodes:4">
+  <li class="flow-step"><span class="flow-role">准备</span><strong>拿授权样本、接口与负责人</strong><svg class="flow-next" viewBox="0 0 20 16" fill="none" aria-hidden="true"><path d="M2 8h15M12 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+  <li class="flow-step"><span class="flow-role icon-label"><svg class="vicon vicon--small" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-compass"/></svg>现场试点</span><strong>走完一条业务链</strong><svg class="flow-next" viewBox="0 0 20 16" fill="none" aria-hidden="true"><path d="M2 8h15M12 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+  <li class="flow-step"><span class="flow-role icon-label"><svg class="vicon vicon--small" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-split"/></svg>异常回归</span><strong>查重复、失败与隔离</strong><svg class="flow-next" viewBox="0 0 20 16" fill="none" aria-hidden="true"><path d="M2 8h15M12 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+  <li class="flow-step"><span class="flow-role icon-label"><svg class="vicon vicon--small" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-check"/></svg>验收</span><strong>分项目看真实结果</strong></li>
+</ol>
+<p class="flow-note">先并行确认 IS 口径、舆情来源和口碑目标版本；依赖没到标待联调，不承诺日历工期。</p>
+</figure>
+<details class="appendix">
+<summary><span>签收人、判定指标与外部依赖</span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="m5 7 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+<div class="appendix-body">
+<p><strong>验收顺序：依赖就绪 → 单项目真实试点 → 跨系统隔离与异常回归 → 对应功能签收。</strong> 不等全部功能齐备才发现接入失败，也不把已交页面叫作已上线。</p>
+<table class="matrix matrix--acceptance" role="table">
+<caption class="sr-only">签收责任与放行条件</caption>
+<colgroup><col><col><col></colgroup>
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">签收人</th><th scope="col" role="columnheader">需要出示的证据</th><th scope="col" role="columnheader">哪种情况不能签</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><th scope="row" role="rowheader">两边各自的运营负责人</th><td role="cell"><span class="cell-label" aria-hidden="true">需要出示的证据</span>各有本项目的授权样本、业务记录和本人可见结果（适用时）；同一测试对象在两边分别跟进，D 的操作不改变口碑记录。</td><td role="cell"><span class="cell-label" aria-hidden="true">哪种情况不能签</span>用 D 的截图代替口碑验收，或从任一端能看到对方的人员关系。</td></tr>
+<tr role="row"><th scope="row" role="rowheader">外部智能体方＋KOX 对接负责人</th><td role="cell"><span class="cell-label" aria-hidden="true">需要出示的证据</span>每种已标注能力至少一次真实往返；有来源、项目、批次、输出对象和处理回执。验证重复、部分失败、零结果和未收到回传。本方明细能对上新增／跳过／失败总数。</td><td role="cell"><span class="cell-label" aria-hidden="true">哪种情况不能签</span>只测握手或只有模拟回调；把“未收件”说成“找到 0 个”。如外部需声明零结果，先约定批次结束回执，不假设现有候选工具支持空数组。</td></tr>
+<tr role="row"><th scope="row" role="rowheader">D 审核与财务负责人</th><td role="cell"><span class="cell-label" aria-hidden="true">需要出示的证据</span>以获准的真实案例或真实线下回单核对原奖励、裁决差额、凭证和本人看到的进度。重复登记不会生成第二个待办，原账不变。</td><td role="cell"><span class="cell-label" aria-hidden="true">哪种情况不能签</span>仅点“通过”就显示已到账；需要生产付款来代替测试；没有可核查凭证却签资金处理完成。无真实业务样本可先验流程，保留业务签收项。</td></tr>
+<tr role="row"><th scope="row" role="rowheader">内容／任务运营</th><td role="cell"><span class="cell-label" aria-hidden="true">需要出示的证据</span>从一条真实事件或本项目简报找到可编辑草案、授权发布记录及任务；一平台失败不影响另一平台，不把预置热榜当外部采集。</td><td role="cell"><span class="cell-label" aria-hidden="true">哪种情况不能签</span>只有“已转选题”的提示，没有草案编号；或试点账号能在发布前领取。</td></tr>
+</tbody>
+</table>
+<p><strong>试点记四个数，不在没有基线时承诺百分比：</strong>① 批次对账差＝已接收明细数－新增－跳过－失败，已处理有效批次应为 0；② 准入批准后仍无法正常进入的人数，逐人查原因；③ 裁决需线下补发但尚无凭证的工单数及最长等待时间；④ 被运营采纳的选题中，能追到对应草案并查到各平台最终状态的数量／采纳总数。两边分开统计，不合并个人档案去重。涉及申诉、准入、舆情的指标只统计 D。</p>
+<p><strong>首批依赖清单（不是新增需求）：</strong>两边产品负责人明确试点团队和口碑目标版本；IS 方提供标签字典样例、是否包含人员关系、同步和撤销口径；外部智能体方逐项给负责人、授权样例和回执约定；D 运营给沉默有效行为、观察期与拒收规则；舆情方给可授权来源、更新周期和过期标准；财务确认线下凭证及待处理归属。接入人、真实样本与可试点环境到位后再定日历工期。IS 和真实舆情源都掌握在外部，建议第一批就确认可用性，不等排到对应页面才开始；目前没有足够信息估算供方等待时间。</p>
+</div>
+</details>
+</section>
+<section class="chapter sources" id="evidence" data-od-id="evidence" aria-labelledby="evidence-title">
+<div class="chapter-head"><span class="chapter-no" aria-hidden="true">07</span><h2 id="evidence-title">本地证据与核查边界</h2></div>
+<dl class="check-counts" aria-label="本地静态核查数据"><div><dt><span class="data-number">9 / 10</span> 项</dt><dd>原型有对应界面；缺独立品牌热点入口。</dd></div><div><dt><span class="data-number">1</span> 个</dt><dd>本地功能分支已发现的 MCP 工具：提交候选。</dd></div></dl>
+<p class="overview-note">这些是本地核查结果，不代表研发进度或已上线。</p>
+<details class="appendix">
+<summary><span>原型行号、源码证据与核查边界</span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="m5 7 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+<div class="appendix-body">
+<p>这是<strong>本地静态对照</strong>：读了<span class="source-ref">原型原件 <span class="source-path">（<code>KOX系统原型.html</code>）</span></span>的菜单、实际按钮处理逻辑、内嵌说明，以及本地前后端和口碑相关源码。没有运行原型、调用外部智能体／IS、连接数据库、构建或验证线上部署。原型行号指 HTML 源码，不是页面编号。</p>
+<ul><li><strong>原型可复核位置</strong>：申诉差额、待发放、C 端结果 <code>KOX系统原型.html:5722–5762、6537–6545</code>；策划采纳与待发布 <code>:4679–4693</code>；新建包与打标的不同数据来源 <code>:9622–9623、10223–10226</code>；舆情转选题与公域榜 <code>:7497–7516</code>、C 端热门帖子 <code>:8564–8579</code>；舆情计划接入时间 <code>:7475、7863</code>；沉默触达的勾选与执行 <code>:10579–10581、10605–10610</code>。</li><li><strong>候选、建联、准入</strong>：<span class="source-ref">管理端两个真实路由 <span class="source-path">（<code>node-admin/config/routes.js:1149</code>）</span></span>、<span class="source-ref">候选入池及重复处理 <span class="source-path">（<code>java-ai-intelligent-service/src/main/java/com/dndc/ai/intelligent/assessment/kox/service/impl/AtKoxCandidateServiceImpl.java:181</code>）</span></span>、<span class="source-ref">线索变更只写建联记录 <span class="source-path">（<code>java-ai-intelligent-service/src/main/resources/mapper/AtKoxContactLeadMapper.xml:146</code>）</span></span>、<span class="source-ref">小程序已有名单检查 <span class="source-path">（<code>java-ai-intelligent-service/src/main/resources/mapper/MiniAccountBindMapper.xml:5</code>）</span></span>。</li><li><strong>审核、发布、选人</strong>：<span class="source-ref">任务改判和结算守卫，1040–1059 行 <span class="source-path">（<code>java-ai-intelligent-service/src/main/java/com/dndc/ai/intelligent/assessment/service/impl/AtTaskServiceImpl.java:1040</code>）</span></span>、<span class="source-ref">正式建单按日期定状态，2122–2133 行 <span class="source-path">（<code>java-ai-intelligent-service/src/main/java/com/dndc/ai/intelligent/assessment/service/impl/AtTaskServiceImpl.java:2122</code>）</span></span>、<span class="source-ref">当前按身份和标签选人 <span class="source-path">（<code>java-ai-intelligent-service/src/main/resources/mapper/AtTaskMapper.xml:315</code>）</span></span>、<span class="source-ref">已有任务行为时间 <span class="source-path">（<code>java-ai-intelligent-service/src/main/resources/mapper/AtTaskClaimMapper.xml:93</code>）</span></span>。</li><li><strong>标签与舆情复用边界</strong>：<span class="source-ref">D 侧已绑定账号的评论监测范围 <span class="source-path">（<code>java-ai-data-service/src/main/resources/mapper/OpinionMonitoringMapper.xml:6</code>）</span></span>、<span class="source-ref">评论回复与结果回写 <span class="source-path">（<code>java-ai-data-service/src/main/java/com/dndc/ai/data/opinion/service/impl/OpinionProcessServiceImpl.java:250</code>）</span></span>、<span class="source-ref">D 侧企微标签同步 <span class="source-path">（<code>java-ai-intelligent-service/src/main/java/com/dndc/ai/intelligent/assessment/service/impl/WxcpTagSyncServiceImpl.java:203</code>）</span></span>、<span class="source-ref">口碑原任务仓的标签名单导入 <span class="source-path">（工作区同级：<code>huweijun/java-partner-task-service/standard-products-task/src/main/java/com/nissan/task/controller/tob/UserTagController.java:159</code>）</span></span>、<span class="source-ref">从视频已有话题取候选 <span class="source-path">（<code>java-ai-data-service/src/main/resources/mapper/TopicSearchMapper.xml:5</code>）</span></span>、<span class="source-ref">人工榜单的排序条件 <span class="source-path">（<code>java-ai-data-service/src/main/java/com/dndc/ai/data/topic/vo/param/OperationTopicRankSaveParam.java:20</code>）</span></span>。口碑侧有标签、任务运营资产，不能据此断言四项已接通或与 D 智链共库。</li><li><strong>MCP</strong>：<span class="source-ref">实际只注册一个工具，136–150 行 <span class="source-path">（<code>java-ai-intelligent-service/src/main/java/com/dndc/ai/intelligent/assessment/kox/mcp/KoxCandidateMcpController.java:136</code>）</span></span>、<span class="source-ref">候选工具契约，10–20 行 <span class="source-path">（<code>java-ai-intelligent-service/src/main/java/com/dndc/ai/intelligent/assessment/kox/mcp/KoxCandidateMcpToolDefinition.java:10</code>）</span></span>、<span class="source-ref">通用写入人和返回明细 <span class="source-path">（<code>java-ai-intelligent-service/src/main/java/com/dndc/ai/intelligent/assessment/kox/mcp/KoxCandidateMcpToolHandler.java:27</code>）</span></span>。</li><li><strong>版本边界</strong>：<code>intell</code> 当前 <code>feat-sbdemo261204@e2c5455e</code> 有候选、建联和该 MCP；本地 <code>origin/master@821fee4b</code> 未见对应文件，管理前端为 11 月 10 日检出。数据服务工作树停在 <code>fe855688</code>（9 月），交叉查看了本地 <code>origin/master@e66aadbd</code> 和 <code>origin/feat-dev@584ca2b2</code>（11 月）：前者可证抖音舆情基础，后者另有小红书相关实现；都不能代表本期生产可用渠道清单。</li></ul>
+<p><strong>评审结论：</strong>以文首四项已确认口径为准，建议选 A。B、C 都是同等一期范围下的替代组织方式，不是删减清单。以上证明的是原型与本地代码的现状；各项真实接入、试点数据和运营签收仍需按所选方案执行。</p>
+</div>
+</details>
+</section>
+      </article>
+    </main>
+  </div>
+  <footer class="footer">
+    <p class="meta">KOX 一期 · 本地原型与代码静态核查，不代表已上线</p>
+    <a href="#top">返回开头</a>
+  </footer>
+</div>
+<script>
+  (() => {
+    const entries = Array.from(document.querySelectorAll('.toc a'), link => ({
+      link, chapter: document.getElementById(link.hash.slice(1))
+    }));
+    let pending = false;
+    function markCurrent() {
+      pending = false;
+      let active = 0;
+      entries.forEach(({chapter}, index) => {
+        if (chapter.getBoundingClientRect().top <= 100) active = index;
+      });
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) active = entries.length - 1;
+      entries.forEach(({link}, index) => {
+        if (index === active) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+    }
+    function markOnFrame() {
+      if (!pending) {
+        pending = true;
+        requestAnimationFrame(markCurrent);
+      }
+    }
+    addEventListener('scroll', markOnFrame, { passive: true });
+    addEventListener('resize', markOnFrame);
+    addEventListener('hashchange', markOnFrame);
+    addEventListener('toggle', markOnFrame, true);
+    markOnFrame();
+  })();
+</script>
+</body>
+</html>
