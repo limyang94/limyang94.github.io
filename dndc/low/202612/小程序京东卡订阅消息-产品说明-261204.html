@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN" data-zcode-design>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>京东卡发放提醒 · 产品说明</title>
+<style>
+:root{--bg:#f4f6f2;--paper:#fff;--ink:#1b2b25;--muted:#475d53;--line:#d3ded7;--accent:#1d6148;--accent-wash:#e9f3eb;--warn:#775013;--warn-wash:#f9f1dd;--font:'PingFang SC','Microsoft YaHei','Hiragino Sans GB',-apple-system,'Segoe UI',sans-serif;--mono:'SF Mono',Consolas,Menlo,monospace;--body:16px;--small:14px;--radius:10px;--space:18px;--connector:34px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:var(--body)/1.65 var(--font);overflow-wrap:anywhere}html{scroll-padding-top:16px}a{color:inherit;text-decoration:underline;text-underline-offset:3px}a:hover{color:var(--accent)}a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.skip{position:absolute;left:12px;top:-60px;z-index:10;padding:6px 12px;background:var(--paper)}.skip:focus{top:8px}
+.wrap{max-width:1170px;margin:0 auto;padding:30px clamp(16px,4.5vw,58px) 50px}.mast{display:flex;justify-content:space-between;align-items:center;gap:8px 18px;flex-wrap:wrap;border-top:4px solid var(--accent);border-bottom:1px solid var(--line);padding:12px 0;color:var(--muted);font-size:var(--small)}.caps,.chapter,.eyebrow{font:var(--small)/1.5 var(--mono);letter-spacing:.07em;color:var(--muted)}.status{padding:3px 8px;border-radius:4px;color:var(--warn);background:var(--warn-wash);font-weight:600}
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(240px,.78fr);gap:clamp(20px,4vw,45px);align-items:start;padding:30px 0 24px}.hero p{max-width:34em}h1,h2,h3,p{margin-top:0}h1{font-size:clamp(34px,5.3vw,61px);line-height:1.14;letter-spacing:-.022em;margin:6px 0 13px}h2{font-size:clamp(24px,3vw,30px);line-height:1.24;letter-spacing:-.012em;margin:0 0 12px}h3{font-size:18px;line-height:1.4;margin:0 0 7px}.standfirst{font-size:clamp(16px,1.8vw,20px);line-height:1.55;margin-bottom:15px}.principle{margin:0;max-width:33em;background:var(--accent-wash);padding:11px 14px;color:var(--accent);font-weight:600}.hero .eyebrow{margin-bottom:5px}
+.preview{margin:0;padding:16px 17px;background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:0 0 var(--radius) var(--radius)}.preview .eyebrow{color:var(--accent)}.preview h2{font-size:22px;margin:8px 0 10px}.preview dl{display:grid;grid-template-columns:6em minmax(0,1fr);gap:6px 8px;margin:0 0 9px;font-size:var(--small)}.preview dt{color:var(--muted)}.preview dd{margin:0;line-height:1.55}.preview .value{font-family:var(--mono);font-variant-numeric:tabular-nums}.preview .to{border-top:1px solid var(--line);padding-top:9px;margin:0;font-size:var(--small);font-weight:600}
+.toc{display:flex;gap:4px 22px;flex-wrap:wrap;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:5px 0}.toc a{min-height:32px;display:inline-flex;align-items:center;font-size:var(--small);text-decoration:none}.toc a:hover{text-decoration:underline}
+section{margin-top:34px;scroll-margin-top:10px}.chapter{display:inline-block;margin-right:10px;vertical-align:.15em;color:var(--accent)}.intro,.caption{color:var(--muted);max-width:48em}.caption{font-size:var(--small)}.flow-board{background:var(--paper);border:1px solid var(--line);margin:15px 0 0;padding:clamp(12px,2.8vw,25px);border-radius:var(--radius)}.flow{list-style:none;margin:0;padding:0}.flow-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr);gap:38px;align-items:start}.phase{margin:0 0 5px;color:var(--muted);font-size:var(--small);font-weight:600}.node{border:1px solid var(--line);background:var(--bg);border-radius:var(--radius);padding:12px 15px}.node.decision{background:var(--accent-wash);border-color:var(--line)}.node p,.exit p{margin:0;color:var(--muted);font-size:var(--small)}.node h3{margin:0 0 4px}.connector{position:relative;height:var(--connector);text-align:center}.connector::before{content:"";position:absolute;top:0;bottom:7px;left:50%;border-left:2px solid var(--accent)}.connector::after{content:"";position:absolute;bottom:6px;left:calc(50% - 3px);width:6px;height:6px;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(45deg)}.connector span{position:absolute;left:calc(50% + 10px);top:6px;color:var(--accent);font-size:var(--small);font-weight:600}
+.exit{position:relative;background:var(--warn-wash);border:1px solid var(--line);border-radius:var(--radius);padding:11px 13px;margin-top:25px}.exit::before{content:"";position:absolute;top:22px;left:-39px;width:37px;border-top:1.5px solid var(--warn)}.exit::after{content:"";position:absolute;top:19px;left:-8px;width:5px;height:5px;border:solid var(--warn);border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}.exit b{display:block;color:var(--warn);font-size:var(--small);margin-bottom:4px}.flow-board figcaption{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}.notice{background:var(--warn-wash);border-top:2px solid var(--warn);padding:12px 15px;margin:13px 0 0;color:var(--warn)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}.panel{background:var(--paper);border:1px solid var(--line);padding:14px 17px}.panel p:last-child,.panel ul:last-child{margin-bottom:0}ul,ol{padding-left:1.4em}.panel li,.steps li{margin-bottom:7px}.panel li:last-child,.steps li:last-child{margin-bottom:0}.table-wrap{overflow:auto;margin:12px 0 16px}table{width:100%;border-collapse:collapse;background:var(--paper);font-size:var(--small);text-align:left}th,td{border-bottom:1px solid var(--line);padding:9px 12px;vertical-align:top}th{background:var(--accent-wash);font-weight:650}.steps{margin-top:12px}.steps strong{color:var(--accent)}footer{margin-top:32px;padding-top:13px;border-top:1px solid var(--line);color:var(--muted);font-size:var(--small)}
+@media(max-width:780px){.wrap{padding-top:16px}.hero{grid-template-columns:1fr;gap:16px;padding-top:20px}.preview{max-width:560px}.flow-row{grid-template-columns:minmax(0,1fr) minmax(0,.7fr);gap:20px}.exit::before{left:-21px;width:19px}.flow-board{padding:13px}.toc{gap:4px 16px}}
+@media(max-width:580px){.split{grid-template-columns:1fr}.flow-row{grid-template-columns:1fr;gap:0}.mainpath{display:contents}.flow-row .phase{grid-row:1}.flow-row .node{grid-row:2}.flow-row .exit{grid-row:3;margin:8px 0 0 12px;border-radius:0 var(--radius) var(--radius) 0;border-left:2px solid var(--warn)}.flow-row .exit::before,.flow-row .exit::after{display:none}.flow-row .connector{grid-row:4}.node{padding:9px 12px}.exit{padding:8px 11px}th,td{padding:7px 8px}section{margin-top:27px}}
+@media print{.wrap{max-width:none;padding:0}body{background:var(--paper);font-size:11pt}.toc,.skip{display:none}.panel,.flow-row,.preview,tr{break-inside:avoid}.hero{gap:16px;padding-top:15px}h1{font-size:32pt}.mast,.notice,.node,.preview{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="wrap">
+  <header class="mast" data-od-id="pm-mast"><span class="caps">AI PRODUCT / 收益中心</span><span>产品说明 · 2026-12-04</span><span class="status">一期 · 未启用 · 待联调</span></header>
+  <main id="main">
+    <div class="hero" data-od-id="pm-intro">
+      <div>
+        <p class="eyebrow">微信小程序订阅消息</p>
+        <h1>京东卡发放提醒</h1>
+        <p class="standfirst">用户不用反复进收益中心查卡是否发了。主动订阅之后，如果后台发放了京东卡，微信可以提醒去小程序查看。</p>
+        <p class="principle">通知是提醒，不是领卡入口。没订阅或没收到，都不影响查看发放记录。</p>
+      </div>
+      <figure class="preview" aria-label="微信通知文案示例">
+        <div class="eyebrow">微信通知 · 示意，非真实数据</div>
+        <h2>奖励发放通知</h2>
+        <dl>
+          <dt>订单号</dt><dd class="value">1234567890123456789</dd>
+          <dt>奖励单编号</dt><dd class="value">1234567890123456789</dd>
+          <dt>奖品名称</dt><dd>京东卡</dd>
+          <dt>备注</dt><dd>请到收益中心查看发放记录</dd>
+        </dl>
+        <figcaption class="to">点击后：打开小程序的发放记录页</figcaption>
+      </figure>
+    </div>
+    <nav class="toc" aria-label="文档章节"><a href="#journey">业务流程</a><a href="#rules">发送规则</a><a href="#experience">页面与文案</a><a href="#acceptance">验收场景</a><a href="#launch">上线分工</a></nav>
+    <section id="journey" data-od-id="pm-journey">
+      <h2><span class="chapter">01</span>从订阅到查看发放记录</h2>
+      <p class="intro">两件事分别发生：用户先同意，运营之后发放。订阅成功时不会立刻推一条测试消息。</p>
+      <figure class="flow-board" aria-label="京东卡订阅、发放和异常分支流程图">
+        <ol class="flow">
+          <li class="flow-row">
+            <div class="mainpath"><p class="phase">用户 · 订阅时</p><div class="node decision"><h3>点击「提醒我下次京东卡发放」</h3><p>微信返回同意，且系统核对绑定、登记成功？</p></div><div class="connector"><span>是</span></div></div>
+            <div class="exit"><b>否 · 没登记</b><p>拒绝或关闭则结束；绑定有问题可先绑定，再主动订阅。发放和查看不受影响。</p></div>
+          </li>
+          <li class="flow-row">
+            <div class="mainpath"><p class="phase">运营 · 之后发放</p><div class="node decision"><h3>这笔后台发放成功，且有京东卡号？</h3><p>单笔直接判断；批量导入时逐行判断，不按整批一刀切。</p></div><div class="connector"><span>是</span></div></div>
+            <div class="exit"><b>否 · 不触发</b><p>失败行即使录过卡号也不发；只有现金、导入预检或历史记录都不发。</p></div>
+          </li>
+          <li class="flow-row">
+            <div class="mainpath"><p class="phase">系统 · 准备通知</p><div class="node decision"><h3>这笔发放有可用的订阅？</h3><p>订阅须在发放前登记。一笔最多用一次，发送前再核对微信绑定。</p></div><div class="connector"><span>是</span></div></div>
+            <div class="exit"><b>否 · 跳过这笔</b><p>没授权、次数用完或已换绑不发。之后再订阅，也不补推这笔历史记录。</p></div>
+          </li>
+          <li class="flow-row">
+            <div class="mainpath"><p class="phase">微信 · 异步投递</p><div class="node"><h3>提交「奖励发放通知」给微信</h3><p>发放结果已经保存。微信受理不代表用户一定看到或已读。</p></div><div class="connector"><span>收到并点击</span></div></div>
+            <div class="exit"><b>未确认送达 · 查本人记录</b><p>微信拒收时不影响发放；超时不确定时不自动重发，避免重复提醒。</p></div>
+          </li>
+          <li class="flow-row">
+            <div class="mainpath"><p class="phase">用户 · 查看</p><div class="node"><h3>在小程序里查看本人发放记录</h3><p>我的 → 收益中心 → 发放记录。卡号只在本人登录后查看，不出现在通知里。</p></div></div>
+          </li>
+        </ol>
+        <figcaption class="caption">图中走主线的前提是本环境已开启、模板有效、用户符合当前小程序账号条件。投递由后台异步处理，不承诺发放后一秒内收到。</figcaption>
+      </figure>
+    </section>
+    <section id="rules" data-od-id="pm-rules">
+      <h2><span class="chapter">02</span>一期发送规则</h2>
+      <div class="split">
+        <article class="panel"><h3>哪些会提醒</h3><ul>
+          <li>该小程序已开通功能，用户已登录并完成微信绑定，且在发放前有可用订阅。</li>
+          <li>运营后台单笔发放成功，或批量导入中某一行发放成功，并且该笔有京东卡号。</li>
+          <li>订单号和奖励单编号都用同一笔系统提现记录 ID，不要求运营再录一个订单号。</li>
+        </ul></article>
+        <article class="panel"><h3>一期不做什么</h3><ul>
+          <li>不做永久订阅、全员推送，也不替换原有服务号通知。</li>
+          <li>不推任务结算、未发放、只有现金或历史发放；不把提现申请/审核动作本身当成发卡。</li>
+          <li>不把卡号、卡密放在微信里；不在小程序新增可见的送达或已读状态。</li>
+        </ul></article>
+      </div>
+      <p class="notice"><strong>两笔发放，只订一次：</strong>最多给其中一笔分配这次授权。另一笔仍可在小程序查看；不能把「总是保持以上选择」当成以后无限发送。</p>
+    </section>
+    <section id="experience" data-od-id="pm-copy">
+      <h2><span class="chapter">03</span>页面与文案</h2>
+      <p class="intro">按钮位置和以下文案是交接建议，前端还未接入。建议按钮放在收益中心的发放记录页附近，不挡查看记录。</p>
+      <div class="table-wrap"><table aria-label="小程序前端文案建议">
+        <thead><tr><th scope="col">情形</th><th scope="col">建议展示或动作</th></tr></thead>
+        <tbody>
+          <tr><td>入口开放</td><td><strong>提醒我下次京东卡发放</strong>。仅在用户点击时调用微信订阅。</td></tr>
+          <tr><td>已同意且登记成功</td><td>「已订阅下次京东卡发放提醒」。不要写「已开启永久通知」。</td></tr>
+          <tr><td>拒绝、关闭或设置限制</td><td>可结束本次操作；不阻止发放或查看。微信关闭订阅时可提示去微信设置检查。</td></tr>
+          <tr><td>未绑定、绑定不匹配</td><td>「请先完成微信绑定」。引导绑定后重新点击，不默认向旧账号发通知。</td></tr>
+          <tr><td>收到消息并点击</td><td>打开小程序发放记录页；若登录过期，建议重新登录后回到该页。</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+    <section id="acceptance" data-od-id="pm-acceptance">
+      <h2><span class="chapter">04</span>验收场景</h2>
+      <p class="intro">以下为待验证清单，不代表已有实测结果。运营可按「提现记录 ID」和后端核对同一笔。</p>
+      <div class="table-wrap"><table aria-label="关键产品验收场景">
+        <thead><tr><th scope="col">怎么测</th><th scope="col">应该看到什么</th></tr></thead>
+        <tbody>
+          <tr><td>开关关闭，进入收益中心</td><td>不出现订阅入口；原收益和发放记录照常。</td></tr>
+          <tr><td>已绑定，订阅后单笔发放京东卡</td><td>可以收到提醒；两个编号一致，消息内没有卡号，点开是本人发放记录。</td></tr>
+          <tr><td>批量含成功带卡、成功无卡、失败带卡</td><td>只有成功带卡的行有机会通知；每行的发放结果照常记录。</td></tr>
+          <tr><td>只登记一次，随后同一个人收到两笔发放</td><td>最多提醒一笔；两笔发放记录都可见。</td></tr>
+          <tr><td>拒绝/未订阅，或发放前后换绑</td><td>没有授权不发；换绑后不把待发通知送到旧微信。后订阅不补旧消息。</td></tr>
+          <tr><td>微信超时或后台重复执行发送任务</td><td>发放结果不变；不因不确定或任务重跑而重复提醒。没收到可直接查看记录。</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+    <section id="launch" data-od-id="pm-launch">
+      <h2><span class="chapter">05</span>上线分工与待确认项</h2>
+      <ol class="steps">
+        <li><strong>产品 / 运营：</strong>确认入口位置与文案、适用账号范围和首批测试人；在微信后台核对「奖励发放通知」模板及一次性订阅类型。模板编号为 9017，配置使用各小程序自己的完整模板 ID。</li>
+        <li><strong>小程序开发：</strong>接授权和登记，提供真实的发放记录页面路径，验证消息点击后能回到本人记录。</li>
+        <li><strong>后端 / 运维：</strong>先准备数据库，再填对应环境的 AppID、模板、页面和版本，部署调度。默认关闭；不把体验版配置用到生产。</li>
+        <li><strong>测试：</strong>按上方场景真机核验，先测试号再小范围启用。若需要暂停，关通知开关；既有收益和发放记录保留。</li>
+      </ol>
+      <p class="notice"><strong>当前状态：</strong>后端代码已实现，配置还在占位；前端按钮、真实页面路径和真机实发未验收。本文说明一期行为，不是上线公告。</p>
+    </section>
+  </main>
+  <footer>KOX · 小程序收益中心 · 京东卡订阅消息产品说明</footer>
+</div>
+</body>
+</html>

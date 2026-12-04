@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN" data-zcode-design>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>京东卡发放提醒 · 小程序前端对接</title>
+<style>
+:root{--bg:#f5f7fa;--paper:#fff;--ink:#172235;--muted:#4e5c70;--line:#d9e0e9;--accent:#174b89;--accent-wash:#edf4ff;--ok:#246146;--ok-wash:#edf7f1;--warn:#754b09;--warn-wash:#fff5e2;--code-bg:#121e2e;--code-fg:#e2edf9;--font:'PingFang SC','Microsoft YaHei','Hiragino Sans GB',-apple-system,'Segoe UI',sans-serif;--mono:'SF Mono',Consolas,Menlo,monospace;--body:15px;--small:13px;--radius:8px;--space:18px}
+*{box-sizing:border-box}html{scroll-padding-top:18px}body{margin:0;background:var(--bg);color:var(--ink);font:var(--body)/1.7 var(--font);overflow-wrap:anywhere}
+a{color:inherit;text-decoration:underline;text-underline-offset:3px}a:hover{color:var(--accent)}a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.skip{position:absolute;left:24px;top:-60px;padding:8px;background:var(--paper);z-index:10}.skip:focus{top:8px}
+.layout{max-width:1320px;margin:auto;display:grid;grid-template-columns:214px minmax(0,1fr);gap:clamp(24px,4vw,54px);padding:34px clamp(18px,4vw,54px) 58px}.sidebar{position:sticky;top:22px;align-self:start;border-top:3px solid var(--ink);padding:16px 0 0}.sidebar p{margin:0 0 13px}.sidebar-title{font-weight:650}.kicker,.code-label,.index{font:var(--small)/1.5 var(--mono);letter-spacing:.06em;color:var(--muted)}.sidebar nav{display:grid;gap:4px}.sidebar a{display:block;padding:7px 4px;min-height:32px;text-decoration:none;font-size:14px}.sidebar a:hover{text-decoration:underline}.sidebar .index{margin-right:8px}
+main{min-width:0}header{border-top:3px solid var(--accent);padding:20px 0 18px;border-bottom:1px solid var(--line)}h1,h2,h3,p{margin-top:0}h1{font-size:clamp(29px,4.1vw,47px);line-height:1.16;letter-spacing:-.018em;margin:8px 0 10px}h2{font-size:24px;line-height:1.25;margin:0 0 15px;letter-spacing:-.01em}h2 .index{display:inline-block;color:var(--accent);margin-right:11px;vertical-align:.15em}h3{font-size:18px;line-height:1.4;margin:0 0 10px}p,ul,ol{margin-bottom:14px}.lede{font-size:17px;max-width:48em;margin-bottom:13px}.meta{color:var(--muted);font-size:var(--small);display:flex;flex-wrap:wrap;gap:7px 18px}.meta span{display:inline-block}.status{color:var(--warn);background:var(--warn-wash);padding:1px 8px;border-radius:4px;font-weight:600}
+section{margin-top:34px;scroll-margin-top:10px}.callout{background:var(--accent-wash);border-left:3px solid var(--accent);padding:12px 15px;margin:14px 0}.callout p{margin:0}.callout.warning{background:var(--warn-wash);border-color:var(--warn);color:var(--warn)}
+.table-wrap{max-width:100%;overflow-x:auto;margin:12px 0 16px}table{width:100%;border-collapse:collapse;background:var(--paper);text-align:left;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:10px 11px;vertical-align:top}th{background:var(--accent-wash);font-weight:650}td:first-child{font-weight:550}.route{display:flex;align-items:flex-start;gap:9px;flex-wrap:wrap;padding:10px 12px;background:var(--accent-wash);margin:0 0 13px}.method{font:600 var(--small)/1.45 var(--mono);letter-spacing:.06em;display:inline-block;background:var(--accent);color:var(--paper);border-radius:4px;padding:1px 7px}.method.get{background:var(--ok)}
+code{font:14px/1.55 var(--mono);background:var(--accent-wash);color:var(--accent);border-radius:4px;padding:1px 4px;overflow-wrap:anywhere}.route code{background:none;padding:0}.endpoint{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:var(--space);margin-bottom:16px}pre{color:var(--code-fg);background:var(--code-bg);padding:13px 15px;border-radius:var(--radius);white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 13px;font:14px/1.65 var(--mono)}pre code{background:none;color:inherit;padding:0;white-space:inherit}.subtle,figcaption{color:var(--muted);font-size:14px}figcaption{margin-top:13px}figure{margin:0}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px;list-style:none;margin:0;padding:0}.flow li{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;position:relative;min-width:0}.flow li:not(:last-child)::after{content:"";position:absolute;top:46%;right:-15px;width:7px;height:7px;border:solid var(--accent);border-width:2px 2px 0 0;transform:rotate(45deg)}.flow .step{display:block;color:var(--muted);font:var(--small)/1.5 var(--mono);margin-bottom:5px}.flow strong{display:block;line-height:1.5}.flow small{display:block;color:var(--muted);font-size:14px;line-height:1.5;margin-top:5px}.branches{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.branch{border-top:2px solid var(--warn);background:var(--warn-wash);padding:9px 12px;font-size:14px}.branch b{color:var(--warn)}
+.checklist{list-style:none;padding:0}.checklist li{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.checklist li::before{content:"";width:13px;height:13px;border:1.5px solid var(--muted);flex:none;margin-top:.37em;border-radius:2px}footer{border-top:1px solid var(--line);margin-top:30px;padding-top:12px;color:var(--muted);font-size:var(--small)}
+@media(max-width:1000px){.layout{grid-template-columns:170px minmax(0,1fr);gap:24px}.flow{grid-template-columns:1fr;gap:16px}.flow li:not(:last-child)::after{top:auto;right:auto;bottom:-11px;left:50%;transform:rotate(135deg)}.flow strong,.flow .step{display:inline;margin-right:7px}.flow small{margin-top:3px}}
+@media(max-width:740px){.layout{grid-template-columns:1fr;gap:20px;padding-top:15px}.sidebar{position:static;padding-top:10px}.sidebar p{margin-bottom:6px}.sidebar nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}.sidebar a{padding:6px 2px;min-height:32px}header{padding-top:16px}.branches{grid-template-columns:1fr}.endpoint{padding:12px}th,td{padding:8px}section{margin-top:27px}}
+@media print{body{background:var(--paper);font-size:11pt}.layout{display:block;max-width:none;padding:0}.sidebar,.skip{display:none}.endpoint,.flow,.branches,.checklist li,tr{break-inside:avoid}pre{color:var(--ink);background:var(--bg);border:1px solid var(--line)}.meta,.callout{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<a href="#main" class="skip">跳到正文</a>
+<div class="layout">
+<aside class="sidebar" aria-label="阅读目录">
+  <p class="kicker">KOX / 接口手册</p>
+  <p class="sidebar-title">前端对接</p>
+  <nav aria-label="文档章节">
+    <a href="#change"><span class="index">00</span>变更总览</a>
+    <a href="#flow"><span class="index">01</span>授权时序</a>
+    <a href="#api"><span class="index">02</span>接口契约</a>
+    <a href="#states"><span class="index">03</span>状态处理</a>
+    <a href="#landing"><span class="index">04</span>消息与落地页</a>
+    <a href="#rollout"><span class="index">05</span>上线与联调</a>
+  </nav>
+</aside>
+<main id="main">
+  <header data-od-id="fe-head">
+    <p class="kicker">AI PRODUCT / 小程序收益中心</p>
+    <h1>京东卡发放提醒</h1>
+    <p class="lede">用户点击按钮向微信申请一次订阅；后端登记成功后，后续符合条件的京东卡发放才可能触发提醒。通知只提示查看，不携带卡号或卡密。</p>
+    <div class="meta"><span>前端对接 · v1.0</span><span>2026-12-04</span><span class="status">后端代码已落地 · 默认关闭 · 待联调</span></div>
+  </header>
+  <section id="change" data-od-id="fe-breakdown">
+    <h2><span class="index">00</span>变更总览</h2>
+    <p>新增「提醒我下次京东卡发放」入口，建议放在<strong>我的 → 收益中心 → 发放记录</strong>。本次是新增小程序订阅，不改原服务号通知开关，也不改发放接口。</p>
+    <div class="table-wrap"><table aria-label="影响接口">
+      <thead><tr><th scope="col">接口</th><th scope="col">变化</th><th scope="col">前端动作</th></tr></thead>
+      <tbody>
+        <tr><td><span class="method get">GET</span> <code>/miniapp/notice/jd-card-subscription</code></td><td>新增</td><td>取功能开关和当前模板 ID。</td></tr>
+        <tr><td><span class="method">POST</span> <code>/miniapp/notice/jd-card-subscription</code></td><td>新增</td><td>微信返回 <code>accept</code> 后登记本次订阅。</td></tr>
+        <tr><td><span class="method get">GET</span> <code>/miniapp/withdraw/list</code></td><td>复用</td><td>落地页继续读取本人发放记录。</td></tr>
+      </tbody>
+    </table></div>
+    <p class="subtle">本文接口为服务内路径；通过现有小程序请求封装使用当前环境的网关前缀，沿用登录态，不把微信 AppSecret、access_token 或用户 OpenID 放在前端。</p>
+  </section>
+  <section id="flow" data-od-id="fe-flow">
+    <h2><span class="index">01</span>授权时序</h2>
+    <figure aria-label="前端授权时序与分支">
+      <ol class="flow">
+        <li><span class="step">01</span><strong>进入收益中心</strong><small>已登录后 GET 配置，先拿模板 ID。</small></li>
+        <li><span class="step">02</span><strong>用户主动点击</strong><small>点击处理函数直接调微信订阅 API。</small></li>
+        <li><span class="step">03</span><strong>检查该模板结果</strong><small>只有返回 <code>accept</code> 才继续。</small></li>
+        <li><span class="step">04</span><strong>获取新 code</strong><small><code>wx.login</code> 换取一次性凭证。</small></li>
+        <li><span class="step">05</span><strong>登记订阅</strong><small>POST 成功后再提示已订阅。</small></li>
+      </ol>
+      <div class="branches">
+        <div class="branch"><b>第 01 步未开放：</b> <code>enabled=false</code>、无模板或取配置失败，隐藏入口，原页面照常使用。</div>
+        <div class="branch"><b>第 03 步未同意：</b> 拒绝、关闭、被过滤或失败不登记，也不影响领取或查询。</div>
+      </div>
+      <figcaption>先取配置、再等待用户点击。不要在页面加载时自动弹窗，也不要在点击后才等待配置请求返回。微信可能沿用用户上次的选择而不显示弹窗，仍以本次返回值为准。</figcaption>
+    </figure>
+  </section>
+  <section id="api" data-od-id="fe-api">
+    <h2><span class="index">02</span>接口契约</h2>
+    <article class="endpoint" aria-label="读取订阅配置">
+      <h3>2.1 查询订阅配置</h3>
+      <div class="route"><span class="method get">GET</span><code>/miniapp/notice/jd-card-subscription?appid=…</code></div>
+      <p><code>appid</code> 为必传 query 参数，来自 <code>wx.getAccountInfoSync().miniProgram.appId</code>。不要写死一套跨环境的模板 ID。</p>
+      <div class="table-wrap"><table aria-label="配置响应字段">
+        <thead><tr><th scope="col">字段</th><th scope="col">类型</th><th scope="col">说明</th></tr></thead>
+        <tbody>
+          <tr><td><code>rows.enabled</code></td><td>boolean</td><td><code>true</code> 表示当前小程序可开放入口；不是「此用户已订阅」。</td></tr>
+          <tr><td><code>rows.templateId</code></td><td>string</td><td>完整模板 ID，按原样传微信；未开放时为空字符串。模板编号 <code>9017</code> 不是模板 ID。</td></tr>
+        </tbody>
+      </table></div>
+      <div class="code-label">响应局部 · 当前默认状态</div>
+      <pre><code>{ "rows": { "enabled": false, "templateId": "" } }</code></pre>
+      <p class="subtle">业务数据在 <code>rows</code>，不是 <code>data</code>；这里只展示本接口新增业务字段，成功/失败仍按项目统一响应处理。</p>
+    </article>
+    <article class="endpoint" aria-label="登记本次授权">
+      <h3>2.2 登记一次订阅</h3>
+      <div class="route"><span class="method">POST</span><code>/miniapp/notice/jd-card-subscription</code></div>
+      <p>请求体为 JSON，三个字段都是必填、非空字符串。登录用户 ID 和收件人由后端确定。</p>
+      <div class="table-wrap"><table aria-label="登记请求字段">
+        <thead><tr><th scope="col">字段</th><th scope="col">限制</th><th scope="col">取值</th></tr></thead>
+        <tbody>
+          <tr><td><code>appid</code></td><td>≤32 字符</td><td>当前小程序 AppID，与 GET 传参相同。</td></tr>
+          <tr><td><code>templateId</code></td><td>≤128 字符</td><td>从 GET 取，且该模板本次已返回 <code>accept</code>。</td></tr>
+          <tr><td><code>code</code></td><td>≤128 字符</td><td>同意后用 <code>wx.login</code> 新拿，未被其他登录/换码 API 用过。</td></tr>
+        </tbody>
+      </table></div>
+      <pre><code>{
+  "appid": "&lt;当前小程序 AppID&gt;",
+  "templateId": "&lt;GET 返回的完整模板 ID&gt;",
+  "code": "&lt;本次 wx.login 的新 code&gt;"
+}</code></pre>
+      <p><strong>成功：</strong>返回项目统一空业务响应，不返回订阅次数、卡号或消息发送状态。<strong>失败：</strong>走现有错误提示，释放按钮的加载状态。</p>
+    </article>
+    <div class="code-label">点击处理骨架 · adaptRequest 与提示方法按小程序现有封装实现</div>
+    <pre><code>// 页面加载时先取 rows。
+// 功能开放且拿到模板 ID 时才展示入口。
+function onSubscribeTap() {
+  if (!enabled || !templateId || pending) return;
+  pending = true;
+  wx.requestSubscribeMessage({
+    tmplIds: [templateId],
+    async success(result) {
+      try {
+        if (result[templateId] !== 'accept') return;
+        const { code } = await new Promise((resolve, reject) =&gt; {
+          wx.login({ success: resolve, fail: reject });
+        });
+        if (!code) throw new Error('微信登录凭证获取失败');
+        // 使用既有登录态封装；业务失败应 reject，而不是只校验 HTTP。
+        await adaptRequest('POST', '/miniapp/notice/jd-card-subscription', {
+          appid, templateId, code
+        });
+        showTip('已订阅下次京东卡发放提醒');
+      } catch (error) {
+        showSubscribeError(error);
+      } finally {
+        pending = false;
+      }
+    },
+    fail(error) {
+      pending = false;
+      showSubscribeError(error);
+    }
+  });
+}</code></pre>
+    <p class="subtle">示例是对接骨架，不是可独立运行的小程序。业务请求不要自动重试已用的 code；若请求结果未知，不展示成功，允许用户再次主动操作。</p>
+  </section>
+  <section id="states" data-od-id="fe-states">
+    <h2><span class="index">03</span>状态处理</h2>
+    <div class="table-wrap"><table aria-label="前端状态与异常处理">
+      <thead><tr><th scope="col">场景</th><th scope="col">处理方式</th></tr></thead>
+      <tbody>
+        <tr><td>开关关 / 不匹配的 AppID / 接口暂不可用</td><td>入口隐藏；不影响现有发放记录。收到「模板已更新」时重拉 GET 配置，下次由用户点击。</td></tr>
+        <tr><td>微信 <code>reject</code>、<code>ban</code>、<code>filter</code>，或用户关闭</td><td>不 POST，不显示订阅成功；取消或拒绝可安静结束。关闭微信订阅主开关（如 <code>20004</code>）时说明可在微信设置中调整，不做强制跳转。</td></tr>
+        <tr><td>微信绑定不匹配</td><td>提示「请先完成微信绑定」，引导复用已有绑定流程；绑定后重新点击订阅，不复用旧 code。</td></tr>
+        <tr><td>登录过期 / code 无法核验 / 登记失败</td><td>复用现有登录或错误提示；不要把微信弹窗同意误当登记成功。禁用点击直到本次请求结束。</td></tr>
+        <tr><td>登记成功</td><td>提示「已订阅下次京东卡发放提醒」。不显示「永久开启」、不做常开开关，不承诺消息已送达。</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+  <section id="landing" data-od-id="fe-landing">
+    <h2><span class="index">04</span>消息与落地页</h2>
+    <div class="table-wrap"><table aria-label="订阅消息模板字段对照">
+      <thead><tr><th scope="col">微信模板字段</th><th scope="col">后端取值</th></tr></thead>
+      <tbody>
+        <tr><td><code>character_string1</code> · 订单号</td><td>提现记录 ID，完整字符串。</td></tr>
+        <tr><td><code>character_string2</code> · 奖励单编号</td><td>同一提现记录 ID，仅用来对账，不是京东外部订单号。</td></tr>
+        <tr><td><code>thing4</code> · 奖品名称</td><td>京东卡</td></tr>
+        <tr><td><code>thing3</code> · 备注</td><td>请到收益中心查看发放记录</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout"><p><strong>请前端交付真实小程序页面路径。</strong> 点击消息打开后端配置的 <code>page</code>，这是小程序路由，不是后端 API。当前是配置到发放记录页，不按单笔动态拼接提现 ID。打开后沿用本人接口和登录校验；若未登录，建议登录后回到该页。</p></div>
+    <p>发放记录沿用 <code>GET /miniapp/withdraw/list</code>；继续按既有约定读取 <code>rows[].jdCardNo</code>，并兼容空值。卡号只在本人登录后的发放记录中展示，不要放在提示、跳转参数或前端埋点里。若客户端后续拿提现 ID 做匹配，保持字符串，不转 JavaScript <code>Number</code>。</p>
+  </section>
+  <section id="rollout" data-od-id="fe-rollout">
+    <h2><span class="index">05</span>上线与联调</h2>
+    <ol>
+      <li><strong>后端先准备：</strong>确认京东卡号列已上线，先执行本次两张通知表的迁移；后端发布时保持 <code>dndc.wx.miniapp.jd-card-notice.enabled: false</code>。</li>
+      <li><strong>小程序发布：</strong>接两个接口、授权按钮和发放记录落地页；提供开发、体验或正式版对应的真实页面路径。</li>
+      <li><strong>测试环境验证：</strong>核对模板类型为一期设计所用的一次性订阅，配置该环境的 AppID、完整模板 ID、页面和小程序版本，配置 XXL-Job <code>dispatchMiniappJdCardNotice</code> 后开启，用真机/测试账号验证。</li>
+      <li><strong>生产开启：</strong>测试验收后再按生产环境单独填写配置；核对 AppID、模板、版本、页面属于同一环境。新开关关闭时停用入口和发送，不动已有收益记录。</li>
+    </ol>
+    <ul class="checklist" aria-label="联调待验证项目">
+      <li>开关关闭或配置未填：无按钮；原收益中心正常。</li>
+      <li>同意、拒绝各测一次：只有 <code>accept</code> 且 POST 成功才显示已订阅。</li>
+      <li>错绑定、过期或已用 code：登记失败，不向其他微信发送。</li>
+      <li>单笔带卡号发放：两处编号一致，点击通知能查看本人发放记录。</li>
+      <li>批量混合结果：仅成功且有卡号的行有机会发；一份授权遭遇两笔只分配一笔。</li>
+      <li>发送超时、重跑调度、换绑：不重复投递或发给旧微信；发放结果以记录为准。</li>
+    </ul>
+    <div class="callout warning"><p><strong>当前不是上线收据。</strong> 文档基于后端代码与微信规则；配置仍为占位，真实模板、路由、调度与真机推送要在线下联调确认。</p></div>
+  </section>
+  <footer>参考：<a href="https://developers.weixin.qq.com/miniprogram/dev/api/open-api/subscribe-message/wx.requestSubscribeMessage.html">微信小程序订阅授权</a> · <a href="https://developers.weixin.qq.com/miniprogram/dev/server/API/mp-message-management/subscribe-message/api_sendmessage.html">微信订阅消息发送</a></footer>
+</main>
+</div>
+</body>
+</html>
