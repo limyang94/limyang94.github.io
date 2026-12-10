@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>限高2.2米</title>
+<style>
+  @page { size: A4 landscape; margin: 8mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 281mm;
+    height: 194mm;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  }
+  .main {
+    display: flex;
+    align-items: center;
+    gap: 18mm;
+  }
+  .circle-box {
+    width: 110mm;
+    height: 110mm;
+    border: 7mm solid #c8161d;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .triangle-up {
+    width: 0; height: 0;
+    border-left: 11mm solid transparent;
+    border-right: 11mm solid transparent;
+    border-bottom: 13mm solid #111;
+    margin-bottom: 3mm;
+  }
+  .triangle-down {
+    width: 0; height: 0;
+    border-left: 11mm solid transparent;
+    border-right: 11mm solid transparent;
+    border-top: 13mm solid #111;
+    margin-top: 3mm;
+  }
+  .label-top {
+    font-size: 22pt;
+    font-weight: 900;
+    color: #111;
+  }
+  .number {
+    font-size: 60pt;
+    font-weight: 900;
+    color: #c8161d;
+    line-height: 1.1;
+  }
+  .right-text {
+    font-size: 52pt;
+    font-weight: 900;
+    color: #111;
+    border-bottom: 2px solid #111;
+    padding-bottom: 2mm;
+  }
+  .bottom-bar {
+    margin-top: 10mm;
+    background: #c8161d;
+    color: #fff;
+    font-size: 40pt;
+    font-weight: 900;
+    padding: 4mm 10mm;
+  }
+</style>
+</head>
+<body>
+  <div class="main">
+    <div class="circle-box">
+      <div class="triangle-up"></div>
+      <div class="label-top">限高</div>
+      <div class="number">2.2m</div>
+      <div class="triangle-down"></div>
+    </div>
+    <div class="right-text">限高 2.2 米</div>
+  </div>
+  <div class="bottom-bar">限高 2.2 米</div>
+</body>
+</html>
