@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="zh-CN" data-zcode-design>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>TCS 逻辑树关联配置 · 产品补充确认单（7–11）</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#162542;--secondary:#52637d;--blue:#274bc9;--soft:#edf3ff;--line:#dce3ee;--green:#13765c;--muted:#53647e;--radius:12px;--reading:15px;--duration:150ms;--accent:#274bc9;--shadow:0 3px 10px #20335c05;--paper:#fff;--bg:#f3f6fa;--body:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+html{scroll-behavior:smooth;scroll-padding-top:22px}
+body{margin:0;font:var(--reading)/1.65 var(--body);background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button,textarea,input{font:inherit;color:inherit}
+button,summary,a,label,input{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button{border:none;background:none;padding:0}
+h1,h2,p{margin:0}
+a{color:inherit;text-decoration:none}
+summary{list-style:none}
+summary::-webkit-details-marker{display:none}
+[hidden],.js-only,.mobile,.sprites,.paper-note{display:none!important}
+.ready .js-only:not(.mobile){display:flex!important}
+:focus-visible{outline:3px solid #506cdb;outline-offset:4px}
+.ico{width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.wrap{max-width:1136px;margin:0 auto;padding:0 28px}
+.top{background:#fff;border-bottom:1px solid var(--line)}
+.top-in,.brand,.top-actions,.btn,.overline,.qhead,.choice-title,.qfoot,.progress-head,.pair,.dialog-top,.dialog-actions,.note summary,.agreed summary,.privacy,nav a{display:flex;align-items:center}
+.top-in,.qfoot,.progress-head,.dialog-top{justify-content:space-between}
+.top-in{min-height:66px}
+.brand{gap:10px}
+.brand b{font:750 21px/1 Arial,sans-serif;letter-spacing:.025em}
+.brand span{padding-left:15px;margin-left:3px;border-left:1px solid var(--line);font-size:14px;color:#465470;font-weight:500;line-height:1.35}
+.top-actions{gap:20px;font-variant-numeric:tabular-nums}
+time{font-size:13px;color:var(--muted);letter-spacing:.04em}
+.btn{justify-content:center;gap:7px;padding:9px 13px;border:1px solid #d6deeb;border-radius:9px;background:#fff;font-size:14px;font-weight:550;line-height:1.4;min-height:40px;white-space:nowrap;transition:background-color .14s,color .14s,border-color .14s}
+.btn:hover{background:#f6f9ff;color:var(--blue);border-color:#9cb2f3}
+.btn.primary{background:var(--blue);color:white;border-color:var(--blue);min-height:45px;font-size:15px;font-weight:600}
+.btn.primary:hover{background:#173daf}
+.btn.print{padding:7px 12px;min-height:36px;font-size:13px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 294px;gap:26px;align-items:start;margin-top:36px}
+.content{min-width:0}
+.intro{padding:0 2px 20px}
+.overline{gap:8px;color:var(--blue);font-size:13px;font-weight:650;letter-spacing:.07em}
+.overline span{width:20px;height:3px;border-radius:3px;background:var(--blue)}
+h1{font-size:clamp(29px,3vw,36px);line-height:1.37;font-weight:720;letter-spacing:-.025em;margin:5px 0 9px}
+.intro p{color:var(--secondary);line-height:1.65}
+.intro p strong{color:var(--ink)}
+.agreed{border-radius:13px;border:1px solid #c7e7dc;background:#eef9f5;margin-bottom:20px;color:#264c43}
+.agreed summary{gap:10px;padding:15px 19px;line-height:1.65;font-size:14px}
+.seal,.idx,.nav-index{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.seal{background:#197d63;color:white;border-radius:50%;width:19px;height:19px}
+.seal .ico{width:14px;height:14px;stroke-width:2.9}
+.agreed summary strong{color:#12634e;margin-right:11px}
+.agreed .caret{color:var(--green);margin-left:auto;transition:transform .15s}
+.agreed[open] .caret{transform:rotate(180deg)}
+.agreed ul{margin:0 19px 17px;padding:10px 0 0 21px;border-top:1px solid #c7e7dc;font-size:14px}
+.agreed li+li{margin-top:5px}
+.no-js{margin:0 0 16px;color:var(--blue)}
+#questions{display:grid;gap:18px}
+.card,.panel,dialog{background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.card{padding:24px 27px 18px;min-width:0;scroll-margin-top:8px}
+.qhead{gap:12px}
+.idx{color:var(--blue);font-size:15px;letter-spacing:.01em;font-weight:700;background:var(--soft);width:34px;height:33px;border-radius:9px;font-variant-numeric:tabular-nums}
+h2{font-size:19px;font-weight:650;line-height:1.52;letter-spacing:-.015em}
+.kind{font-size:12px;color:#586982;text-align:center;white-space:nowrap;margin-left:auto;background:#f2f5f9;padding:2px 8px;border-radius:6px}
+.desc{color:var(--secondary);margin:12px 0 15px;font-size:14.5px}
+.options{display:grid;gap:10px}
+.choice{border:1px solid var(--line);position:relative;border-radius:11px;padding:12px 16px;display:flex;gap:10px;align-items:flex-start;transition:background .15s,border-color .15s}
+.choice:hover{border-color:#9db2ed;background:#fafbff}
+.choice:has(:checked){background:#f2f6ff;border-color:#4165d5;box-shadow:inset 0 0 0 .5px #4165d5}
+.choice:has(:focus-visible){outline:2px solid var(--blue);outline-offset:2px}
+.choice input{-webkit-appearance:none;appearance:none;flex-shrink:0;display:grid;place-items:center;width:18px;height:18px;margin:3px 0 0;border:1.5px solid #aab8d0;border-radius:50%;background:white}
+.choice input:checked{border:5px solid var(--blue)}
+.letter{font-size:14px;font-weight:650;line-height:24px;color:#52637d;min-width:11px}
+input:checked+.letter,input:checked~.copy .choice-title{color:var(--blue)}
+.copy{min-width:0;flex:1}
+.choice-title{gap:8px;flex-wrap:wrap;line-height:24px}
+.choice-title strong{font-weight:600;font-size:15px}
+.rec{font-size:12px;line-height:1.65;color:#0a6b50;display:inline-block;background:#e0f5eb;padding:0 7px;border-radius:5px;font-weight:550}
+.expl{display:block;font-size:14px;color:var(--secondary);line-height:1.62;margin-top:3px}
+.hint{margin:-5px 0 14px;color:#3154b2;font-size:13px;font-weight:500}
+.qfoot{margin-top:12px;align-items:start;position:relative;font-size:13px;color:#546681}
+.note{width:100%}
+.note summary,.link-btn{line-height:1.6;min-height:29px}
+.note summary{gap:5px;width:max-content}
+.note summary .ico{width:16px;height:16px}
+.note summary:hover,.link-btn:hover,.note[open] summary,.note.has-text summary{color:var(--blue)}
+.note[open] summary .ico{transform:rotate(45deg)}
+.clear{position:absolute;right:0;top:0;align-items:center}
+.ready .js-only[hidden]{display:none!important}
+textarea{resize:vertical;display:block;line-height:1.6;width:100%;margin:9px 0 2px;border:1px solid #cad4e5;border-radius:10px;padding:10px 12px;font-size:14px;background:#fff}
+textarea::placeholder{color:#53647e}
+textarea:focus{outline:none;border-color:#4266d3;box-shadow:0 0 0 3px #ebf0ff}
+.example{display:block;font-size:13px;line-height:1.8;margin:10px 0 2px;padding:8px 13px;background:#f4f6fb;border:1px solid #e8ecf4;border-radius:8px;color:#22365e;font-variant-numeric:tabular-nums}
+.choice:has(:checked) .example{background:#fff}
+.side{position:sticky;top:24px;min-width:0}
+.panel{padding:22px 21px 20px}
+.progress-head h2{font-size:17px}
+.score{font:500 15px/1.3 var(--body);color:var(--muted);font-variant-numeric:tabular-nums}
+.score b{font-size:23px;color:var(--blue)}
+progress{appearance:none;-webkit-appearance:none;display:block;width:100%;border:none;height:6px;border-radius:8px;overflow:hidden;background:#e7edf6;margin:13px 0 17px;accent-color:var(--blue)}
+progress::-webkit-progress-bar{background:#e7edf6}
+progress::-webkit-progress-value{background:var(--blue);border-radius:6px;transition:width .18s}
+progress::-moz-progress-bar{background:var(--blue);border-radius:6px}
+nav{display:grid;gap:3px;margin:0 -7px}
+nav a{min-height:43px;padding:8px 8px;gap:9px;border-radius:8px;color:#4d5e79;line-height:1.4;font-size:14px}
+nav a:hover{background:#f6f8fc}
+nav a[aria-current]{color:#2147bd;font-weight:600;background:#eff4ff}
+.nav-index{width:24px;height:24px;border-radius:7px;background:#eff2f8;color:#536580;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.nav-index .ico{display:none;width:16px;height:16px;stroke-width:2.8}
+nav a[aria-current] .nav-index{background:#dce6ff;color:#2547b2}
+nav a.done .nav-index{background:#dff4ea;color:#147059}
+.done .nav-index .ico{display:block}
+.done .nav-index>span{display:none}
+.nav-value{font-size:12px;font-weight:650;margin-left:auto;color:#176b54;letter-spacing:.02em}
+.side-actions{margin-top:16px;padding-top:16px;border-top:1px solid #e4e9f1}
+.side-actions p{color:#596982;font-size:12.5px;margin-bottom:13px}
+.side-actions>.btn{width:100%}
+.pair{gap:9px;margin-top:9px}
+.pair .btn{flex:1;font-size:13px;padding:9px}
+.pair .ico{width:16px;height:16px}
+.privacy{font-size:12.5px;line-height:1.7;color:#5b6b83;align-items:start;padding:15px 6px;gap:7px}
+.privacy .ico{margin-top:2px;width:16px;height:16px}
+footer{text-align:center;color:#52637d;font-size:12px;padding:28px 0 42px}
+footer span{padding:0 6px}
+dialog{width:min(550px,92vw);max-height:90vh;border:none;padding:24px;color:var(--ink);box-shadow:0 20px 80px #12234540}
+dialog::backdrop{background:#111f3a75}
+.close-btn{height:32px;width:32px;display:grid;place-items:center;background:#f1f4fa;border-radius:50%}
+#tip{margin:7px 0 14px;font-size:14px;color:var(--secondary)}
+#result{max-height:48vh;color:var(--ink);background:#f8fafe;font-size:14px;line-height:1.8}
+.dialog-actions{margin-top:16px;gap:10px;justify-content:flex-end}
+.dialog-actions .btn{min-height:42px}
+#toast{position:fixed;z-index:10;bottom:28px;left:50%;transform:translateX(-50%);border-radius:10px;background:#142548;color:white;padding:10px 18px;font-size:14px;box-shadow:0 4px 24px #10295430;max-width:90vw;width:max-content;text-align:center}
+@media(max-height:680px){.side{position:static}}
+@media(max-width:1050px){
+ .wrap{padding:0 24px}.layout{grid-template-columns:minmax(0,1fr) 268px;gap:20px}.panel{padding:18px 15px}.card{padding:22px 22px 16px}.flow{padding:14px 16px}.parents>div{display:grid;grid-template-columns:min-content auto;column-gap:8px;row-gap:0;padding:7px 11px}.parents small{grid-column:1/3;margin-left:0}.join{height:140px}.qhead{gap:10px}h2{font-size:18px}
+}
+@media(max-width:870px){
+ .wrap{max-width:780px}.layout{display:block;margin-top:24px}.side{position:static;margin:18px 0 22px}.side .panel{display:none}.side .privacy{padding:0 3px}
+ .top-in{min-height:58px}.top-actions time{display:none}
+ .ready .mobile.js-only{display:flex!important;gap:10px;justify-content:center;align-items:center;background:var(--paper);border-top:1px solid var(--line);padding:16px clamp(16px,4vw,24px) calc(16px + env(safe-area-inset-bottom))}
+ .mobile .btn{width:50%;max-width:320px;min-height:44px}.mobile-count span{color:var(--blue);font-weight:640;font-variant-numeric:tabular-nums}
+ footer{display:none}#toast{bottom:90px}html{scroll-padding-bottom:20px}
+}
+@media(max-width:600px){
+ .wrap{padding:0 16px}.layout{margin-top:20px}.brand{gap:7px}.brand svg{width:27px;height:27px}.brand b{font-size:18px}.brand span{display:none}
+ .btn.print{font-size:12px;min-height:33px}.intro{padding:0 3px 15px}.overline{font-size:12px}h1{font-size:28px;margin:4px 0 5px}.intro p{font-size:14px}
+ .agreed{margin-bottom:14px}.agreed summary{padding:12px;font-size:13px;gap:7px;align-items:flex-start}.agreed summary strong{margin-right:7px}.seal,.agreed .caret{margin-top:2px}.agreed ul{margin:0 12px 12px;font-size:13px}
+ #questions{gap:14px}.card{padding:18px 15px 12px;border-radius:13px}.qhead{align-items:start;gap:8px}.idx{width:28px;height:27px;font-size:13px;border-radius:7px}.qhead h2{font-size:17px;line-height:1.5}.kind{font-size:12px;padding:2px 6px;margin-top:2px}.desc{font-size:14px;margin:10px 0 12px}
+ .options{gap:8px}.choice{padding:10px;gap:7px;border-radius:10px}.letter{font-size:13px;min-width:9px}.choice-title{line-height:1.6;gap:4px 6px}.choice-title strong{font-size:14.5px}.expl{font-size:13px;margin-top:3px}.choice input{margin-top:3px;width:17px;height:17px}.qfoot{margin-top:8px}
+ .example{padding:7px 8px;margin:8px 0 0;font-size:12px}.paths-a>span,.paths-b{display:grid;gap:0}.paths-a>span+span{margin-top:5px}.example small{font-size:12px}.paths-b span span{display:block}.paths-b i{display:none}
+ .mobile .btn{font-size:14px;padding:9px 5px}.mobile-count{font-size:13px!important}dialog{padding:18px}.dialog-actions .btn{flex:auto}textarea,#result{font-size:16px}
+}
+@media(max-width:360px){.flow{padding:8px 5px;grid-template-columns:minmax(0,1.5fr) 26px minmax(0,1fr)}.parents small{font-size:12px}.parents>div{padding:5px}.child strong{font-size:12px}.card{padding:14px 11px 9px}.choice{gap:6px;padding:9px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@page{size:A4;margin:11mm 12mm}
+@media print{
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ html,body,body.ready{background:#fff!important;padding:0;font-size:9pt;line-height:1.4;color:#182748}
+ .wrap{max-width:none;padding:0}.layout,#questions{display:block;margin:0}
+ .top-in{min-height:0;padding-bottom:6pt}.top-actions time,.brand span{display:inline}.brand svg{width:19pt;height:19pt}.brand b{font-size:13pt}.brand span,time{font-size:9pt}
+ .ready .js-only:not(.mobile),.ready .mobile.js-only,.side,.qfoot,.overline span,.agreed ul,.agreed .caret,.seal,footer,dialog,#toast,.no-js,.join{display:none!important}
+ .intro{padding:7pt 0 0}.intro .overline{float:right;font-size:11pt;margin-top:3pt}.intro h1{font-size:16pt;margin:0 0 2pt}.intro p{font-size:8.5pt}
+ .agreed{margin:5pt 0 0;border:none;border-radius:4pt}.agreed summary{font-size:8pt;padding:3pt 6pt}
+ .card{border:none;background:white;border-top:1px solid #d7dfea;margin:6pt 0 0;padding:6pt 0 0;box-shadow:none;border-radius:0;break-inside:avoid}
+ .qhead{align-items:center;gap:6pt}.qhead h2{font-size:10.6pt;line-height:1.4}.idx{width:17pt;height:15pt;font-size:8pt;border-radius:3pt}.kind{font-size:7.5pt;padding:0 4pt;margin-top:0}
+ .desc,.hint{margin:2pt 0;font-size:8pt;line-height:1.35}
+ .flow .parents,.parents>div,.child{display:flex;align-items:baseline;min-height:0;gap:3pt;border:0;padding:0;box-shadow:none;background:none}
+ .child:before{content:"→";padding-right:4pt}.parents small{margin:0}
+ .options{display:block}.choice{display:flex;align-items:baseline;gap:4pt;border:none;box-shadow:none!important;padding:1.8pt 3pt;line-height:1.35;border-radius:3pt;break-inside:avoid}
+ .choice input{display:none}.choice .letter{font-size:8.6pt;line-height:1.3;min-width:18pt;color:#36507b}
+ .choice .letter:before{content:"";display:inline-block;width:6pt;height:6pt;margin-right:3pt;vertical-align:0;border:1px solid #6880a5;border-radius:50%}
+ input[type=checkbox]+.letter:before{border-radius:1pt}
+ input:checked+.letter:before{background:#2450cd;border-color:#2450cd;box-shadow:inset 0 0 0 1px white}
+ .choice-title,.choice-title strong,.expl{display:inline;font-size:8.3pt;line-height:1.35;margin:0}
+ .rec{font-size:7.3pt;background:none;padding:0 0 0 2pt;line-height:1}.rec:before{content:"("}.rec:after{content:")"}
+ .expl{padding-left:5pt;color:#465572}
+ .example{margin:1pt 0 0;padding:0;background:none;border:none;display:flex;align-items:baseline;gap:10pt;font-size:7.8pt;line-height:1.4}
+ .paper-note:not([hidden]){display:block!important;white-space:pre-wrap;overflow-wrap:anywhere;font-size:8.3pt;padding:2pt 0 0 24pt;color:#23459b}
+}
+
+:root{--blue:var(--accent);--grid:#ccdaef;--sample:#f5f8ff}
+.card,.panel,dialog{border-radius:var(--radius)}
+.choice{transition:background-color var(--duration),border-color var(--duration)}
+.choice input{border-color:#7c8da7}
+.choice:has(:checked) .letter{font-weight:700}
+.agreed summary{font-size:15px}.agreed li{padding-right:6px}
+.sample{margin:0 0 16px;background:var(--sample);border:1px solid var(--grid);border-radius:9px;overflow:hidden;color:var(--ink);font-size:14px}
+.sample p{padding:10px 15px}.sample p+p{border-top:1px solid var(--grid)}
+.sample b{display:inline-block;min-width:6em;color:#244492;font-weight:600}
+.sample mark{font-weight:600;color:#163a9c;background:#e0eaff;border-radius:4px;padding:1px 4px}
+.sample table{border-collapse:collapse;width:100%;table-layout:fixed;font-variant-numeric:tabular-nums}
+.sample th,.sample td{padding:9px 8px;text-align:center;vertical-align:middle;border-right:1px solid var(--grid)}
+.sample tr>*:last-child{border-right:0}
+.sample thead th{font-weight:550;color:#36496b;font-size:13px}
+.sample tbody th,.sample td{border-top:1px solid var(--grid);background:white}
+.sample tbody th{font-weight:600;color:var(--blue)}
+.sample td:last-child{color:#193c99;background:#edf3ff;font-weight:600}
+.sample col:first-child{width:10%}.sample col:last-child{width:23%}
+.sample td span{display:inline-block;white-space:nowrap}
+.sample .paths{font-size:14px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:4px 24px;border-bottom:1px solid var(--grid)}
+.sample .paths span{display:inline-flex;gap:7px;align-items:center;white-space:nowrap}
+.sample .paths b{min-width:auto}.sample .paths i{font-style:normal;color:#576987}
+.hint{margin-top:-6px;color:var(--secondary)}.example{font-size:14px;margin-top:7px;padding:6px 10px}
+.note summary,.link-btn{min-height:34px}.btn.print{min-height:40px}
+.side-actions p,.privacy,footer{font-size:13px}
+@media(max-width:600px){
+ .agreed summary,.sample,.sample thead th,.sample .paths,.example{font-size:13px}
+ .sample th,.sample td{padding:7px 2px}.sample col:first-child{width:12%}.sample col:last-child{width:23%}
+ .sample td span{display:block}.sample p,.sample .paths{padding:9px 11px}.sample .paths{display:grid;gap:3px}
+ .sample b{min-width:0;margin-right:9px}.sample .paths b{margin:0}
+ .note summary,.link-btn{min-height:40px}.btn.print{min-height:38px}.dialog-actions .btn{padding:8px 9px}
+}
+@media(prefers-reduced-motion:reduce){:root{--duration:0ms}}
+@media print{
+ .sample,.sample .paths,.sample thead th,.example,.hint,.agreed summary{font-size:10pt}
+ .sample{margin:6pt 0 8pt;border-radius:3pt}.sample th,.sample td,.sample .paths,.sample p{padding:4pt 6pt}
+ .card{margin:10pt 0 0;padding:9pt 0 0}.qhead h2{font-size:13pt}.desc{font-size:10.5pt;line-height:1.55;margin:6pt 0}
+ .choice{padding:4pt 2pt;display:block}.choice-title,.choice-title strong,.letter,.expl{font-size:10pt;line-height:1.5}
+ .choice:has(:checked){outline:1px solid var(--blue);box-shadow:none}.choice:has(:checked) .letter:before{content:'已选';border:0;color:#193c99;background:none;width:auto;height:auto;vertical-align:baseline}
+ .copy{display:inline}.choice .example{display:block;margin:2pt 0 0 19pt;line-height:1.5}.kind{font-size:9pt}.rec{font-size:9pt}
+ .agreed ul{display:none}.agreed{margin-bottom:6pt}#q9{break-before:page;page-break-before:always}#questions .paper-note:not([hidden]){display:block!important;font-size:10pt;word-break:break-word}
+}
+</style>
+</head>
+<body>
+<svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="print" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 18H3V8h18v10h-3M6 14h12v7H6zM17 11h1"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="closeIcon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4 4.1 7.6 8 9 3.9-1.4 8-5 8-9V6zM8.4 12l2.3 2.3 4.9-5"/></symbol>
+</svg>
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">
+      <svg aria-hidden="true" viewBox="0 0 34 34" width="32" height="32" fill="none"><rect width="34" height="34" rx="9" fill="#335bdb"/><path d="M10 11.5v11M10 17h7a6 6 0 0 0 6-6m-6 6a6 6 0 0 1 6 6" stroke="#fff" stroke-width="2"/><circle cx="10" cy="10" r="3.3" fill="#fff"/><circle cx="10" cy="24" r="3.3" fill="#fff"/><circle cx="23" cy="10" r="3.3" fill="#99ecda"/><circle cx="23" cy="24" r="3.3" fill="#99ecda"/></svg>
+      <b>TCS</b><span>微信客户调研平台</span>
+    </div>
+    <div class="top-actions"><time datetime="2026-12-21">2026.12.21</time><button class="btn print js-only" type="button" id="printBtn"><svg class="ico " aria-hidden="true"><use href="#print"/></svg>打印 / 存为 PDF</button></div>
+  </div>
+</header>
+<main class="wrap layout">
+  <div class="content">
+    <div class="intro">
+      <div class="overline"><span></span>产品补充确认单 · 第 7–11 项</div>
+      <h1>逻辑树关联配置</h1>
+      <p>请确认下面 <strong>5 个细节</strong>，每项单选。选好后复制反馈，或直接回复编号（如「7A、8B」）。</p>
+    </div>
+    <details class="agreed">
+      <summary><span class="seal"><svg class="ico" aria-hidden="true"><use href="#check"/></svg></span><span><strong>已确认</strong>同一道题可以分层配置，各维度共享回答。展开查看计数和导出规则。</span><svg class="ico caret" aria-hidden="true"><use href="#chev"/></svg></summary>
+      <ul>
+        <li>同一层只显示一次，多个来源合并配置。出现在第二、第三层时，两层可分别选不同的普通维度。</li>
+        <li>每层分别计数，整份问卷只算一道题。仅勾选不算已配置。「留言、困扰度、最近发生时间」整题最多选一种，不与普通维度混选。</li>
+        <li>各维度都能查到回答，但不改变客户实际回答的先后顺序。同一条路径上的两条回答，即使各挂两个维度，合查仍为 1 份答卷、2 条明细。</li>
+        <li>配置导出使用上次保存的版本，保留 25 列，每题一行。三类业务报表下载不增加列。</li>
+      </ul>
+    </details>
+    <noscript><p class="no-js">当前预览不支持自动汇总，可直接回复选项编号，或下载文件后用浏览器打开。</p></noscript>
+    <form id="questions" autocomplete="off">
+<section class="card" id="q7" data-od-id="question-7" aria-labelledby="t7" data-title="跨层导出排版">
+  <div class="qhead"><span class="idx">07</span><h2 id="t7">有一条路径不到第三层，导出时怎么写？</h2><span class="kind">单选</span></div>
+  <p class="desc" id="d7">同一道题 Q3 既能出现在第二层，也能出现在第三层。导出时合为一行，两种排版的区别在最后一列。</p>
+  <div class="sample">
+    <div class="paths"><span><b>① 第二层</b> Q1 <i>→</i> <mark>Q3</mark></span><span><b>② 第三层</b> Q1 <i>→</i> Q2 <i>→</i> <mark>Q3</mark></span></div>
+    <table aria-label="同一题两种导出排版对比，示例仅展示部分列"><colgroup><col><col><col><col><col></colgroup>
+      <thead><tr><th scope="col">排版</th><th scope="col">本行层级</th><th scope="col">L1 题目</th><th scope="col">L2 题目</th><th scope="col">L3 题目</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">A</th><td><span>① L2</span> <span>② L3</span></td><td><span>① Q1</span> <span>② Q1</span></td><td><span>① Q3</span> <span>② Q2</span></td><td><span>② Q3</span></td></tr>
+        <tr><th scope="row">B</th><td><span>① L2</span> <span>② L3</span></td><td><span>① Q1</span> <span>② Q1</span></td><td><span>① Q3</span> <span>② Q2</span></td><td><span>① —</span> <span>② Q3</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="hint">示例只展示部分列。A、B 是同一行的两种写法，实际文件只用其中一种。</p>
+  <div class="options" role="radiogroup" aria-labelledby="t7" aria-describedby="d7">
+    <label class="choice">
+      <input type="radio" name="q7" value="A"><span class="letter">A</span>
+      <span class="copy"><span class="choice-title"><strong>只写到达这一层的路径</strong><span class="rec">建议</span></span><span class="expl">第三层从编号②开始，不为已经结束的路径留位置。</span></span>
+    </label>
+    <label class="choice">
+      <input type="radio" name="q7" value="B"><span class="letter">B</span>
+      <span class="copy"><span class="choice-title"><strong>给较短的路径留一个空位</strong></span><span class="expl">用横线占住编号①的位置，表示这条路径已经结束，不代表漏配。</span></span>
+    </label>
+  </div>
+  <div class="qfoot"><details class="note"><summary><svg class="ico" aria-hidden="true"><use href="#plus"/></svg><span>补充意见</span></summary><textarea rows="2" aria-label="第 7 项补充意见" placeholder="如有其他做法或例外，请写在这里。"></textarea></details><button class="link-btn clear js-only" type="button" hidden>取消选择</button></div>
+  <p class="paper-note" hidden></p>
+</section>
+<section class="card" id="q8" data-od-id="question-8" aria-labelledby="t8" data-title="筛选后的维度展示">
+  <div class="qhead"><span class="idx">08</span><h2 id="t8">筛选后，页面还要显示其他关联维度吗？</h2><span class="kind">单选</span></div>
+  <p class="desc" id="d8">同一道追问题关联了「颜色」和「座椅」。这位客户只从「外观」进入追问。查「座椅」也能找到回答，实际路径仍然是「外观 → 追问」。</p>
+  <div class="sample"><p><b>排版 A</b> 关联维度：颜色、<mark>座椅（命中）</mark></p><p><b>排版 B</b> 关联维度：<mark>座椅</mark></p></div>
+  <div class="options" role="radiogroup" aria-labelledby="t8" aria-describedby="d8">
+    <label class="choice">
+      <input type="radio" name="q8" value="A"><span class="letter">A</span>
+      <span class="copy"><span class="choice-title"><strong>显示全部，标出命中项</strong><span class="rec">建议</span></span><span class="expl">既能看出这条回答为什么出现，也能知道它还关联了哪些维度。</span></span>
+    </label>
+    <label class="choice">
+      <input type="radio" name="q8" value="B"><span class="letter">B</span>
+      <span class="copy"><span class="choice-title"><strong>只显示本次命中的维度</strong></span><span class="expl">其他维度暂时隐藏，取消筛选后再显示全部关联维度。</span></span>
+    </label>
+  </div>
+  <div class="qfoot"><details class="note"><summary><svg class="ico" aria-hidden="true"><use href="#plus"/></svg><span>补充意见</span></summary><textarea rows="2" aria-label="第 8 项补充意见" placeholder="如有其他做法或例外，请写在这里。"></textarea></details><button class="link-btn clear js-only" type="button" hidden>取消选择</button></div>
+  <p class="paper-note" hidden></p>
+</section>
+<section class="card" id="q9" data-od-id="question-9" aria-labelledby="t9" data-title="重开时的来源展示">
+  <div class="qhead"><span class="idx">09</span><h2 id="t9">父题都没选维度，重开后显示哪些来源？</h2><span class="kind">单选</span></div>
+  <p class="desc" id="d9">「外观评价」和「内饰评价」都能引出同一道留言题。两道父题都没有关联维度，只有子题已设为「留言」。重新打开时，必须能找到这道留言题。</p>
+
+  <div class="options" role="radiogroup" aria-labelledby="t9" aria-describedby="d9">
+    <label class="choice">
+      <input type="radio" name="q9" value="A"><span class="letter">A</span>
+      <span class="copy"><span class="choice-title"><strong>显示所有能引出留言的父题</strong><span class="rec">建议</span></span><span class="expl">在「来源：外观评价、内饰评价」组显示一次留言题。补显的父题不算已配置。</span></span>
+    </label>
+    <label class="choice">
+      <input type="radio" name="q9" value="B"><span class="letter">B</span>
+      <span class="copy"><span class="choice-title"><strong>只显示题序最靠前的来源</strong></span><span class="expl">先在「来源：外观评价」下显示留言题。想看另一来源，可再勾选「内饰评价」。</span></span>
+    </label>
+  </div>
+  <div class="qfoot"><details class="note"><summary><svg class="ico" aria-hidden="true"><use href="#plus"/></svg><span>补充意见</span></summary><textarea rows="2" aria-label="第 9 项补充意见" placeholder="如有其他做法或例外，请写在这里。"></textarea></details><button class="link-btn clear js-only" type="button" hidden>取消选择</button></div>
+  <p class="paper-note" hidden></p>
+</section>
+<section class="card" id="q10" data-od-id="question-10" aria-labelledby="t10" data-title="多棵树的归类冲突">
+  <div class="qhead"><span class="idx">10</span><h2 id="t10">两棵树对同一题的用法不同，合查时听谁的？</h2><span class="kind">单选</span></div>
+  <p class="desc" id="d10">同一车系同时使用两棵树。查第一棵树时，这道题的回答单独占一行；查第二棵树时，它填在「留言」列。现在要合并查看两棵树。</p>
+  <div class="sample"><p><b>第一棵树</b> 普通题，回答列在明细行里</p><p><b>第二棵树</b> 留言题，回答填在上级题目的留言列里</p></div>
+  <div class="options" role="radiogroup" aria-labelledby="t10" aria-describedby="d10">
+    <label class="choice">
+      <input type="radio" name="q10" value="A"><span class="letter">A</span>
+      <span class="copy"><span class="choice-title"><strong>提示冲突，选一棵树再查</strong><span class="rec">建议</span></span><span class="expl">指出冲突的题目和树。选定其中一棵后再查看和下载，避免系统替用户决定归类。</span></span>
+    </label>
+    <label class="choice">
+      <input type="radio" name="q10" value="B"><span class="letter">B</span>
+      <span class="copy"><span class="choice-title"><strong>合查时优先按普通题展示</strong></span><span class="expl">保留明细行，不再把同一回答填入留言列。若两棵树分别设为留言和困扰度等不同保留类型，仍需选一棵树。</span></span>
+    </label>
+  </div>
+  <div class="qfoot"><details class="note"><summary><svg class="ico" aria-hidden="true"><use href="#plus"/></svg><span>补充意见</span></summary><textarea rows="2" aria-label="第 10 项补充意见" placeholder="如有其他做法或例外，请写在这里。"></textarea></details><button class="link-btn clear js-only" type="button" hidden>取消选择</button></div>
+  <p class="paper-note" hidden></p>
+</section>
+<section class="card" id="q11" data-od-id="question-11" aria-labelledby="t11" data-title="旧配置异常时的保存">
+  <div class="qhead"><span class="idx">11</span><h2 id="t11">发现旧关联已经失效，能先保存其他题吗？</h2><span class="kind">单选</span></div>
+  <p class="desc" id="d11">例如，旧配置中的「座椅」原来挂在「外观」下面，现在已移到「内饰」下面。管理员今天只修改了另一道无关的题。两种做法都不会自动删除旧关联。</p>
+
+  <div class="options" role="radiogroup" aria-labelledby="t11" aria-describedby="d11">
+    <label class="choice">
+      <input type="radio" name="q11" value="A"><span class="letter">A</span>
+      <span class="copy"><span class="choice-title"><strong>保留旧关联，允许先存其他题</strong><span class="rec">建议</span></span><span class="expl">列出异常并提醒后续处理。没动过的旧关联保留原样，本次新改的题仍必须符合规则。</span></span>
+    </label>
+    <label class="choice">
+      <input type="radio" name="q11" value="B"><span class="letter">B</span>
+      <span class="copy"><span class="choice-title"><strong>先修正旧关联，再保存整份配置</strong></span><span class="expl">列出需要修正的题目和维度。全部改好后才能保存；放弃修改时保留原配置。</span></span>
+    </label>
+  </div>
+  <div class="qfoot"><details class="note"><summary><svg class="ico" aria-hidden="true"><use href="#plus"/></svg><span>补充意见</span></summary><textarea rows="2" aria-label="第 11 项补充意见" placeholder="如有其他做法或例外，请写在这里。"></textarea></details><button class="link-btn clear js-only" type="button" hidden>取消选择</button></div>
+  <p class="paper-note" hidden></p>
+</section>
+    </form>
+    <footer>微信客户调研平台 <span>·</span> 逻辑树关联配置</footer>
+  </div>
+  <aside class="side" aria-label="填写进度与反馈">
+    <div class="panel">
+      <div class="progress-head"><h2>确认进度</h2><div class="score" aria-live="polite"><b id="count">0</b> / 5</div></div>
+      <progress max="5" value="0" id="progress" aria-label="已选择的项目数，共五项"></progress>
+      <nav aria-label="问题目录">
+<a href="#q7"><span class="nav-index"><span>07</span><svg class="ico" aria-hidden="true"><use href="#check"/></svg></span><span>跨层导出排版</span><span class="nav-value"></span></a>
+<a href="#q8"><span class="nav-index"><span>08</span><svg class="ico" aria-hidden="true"><use href="#check"/></svg></span><span>筛选后的维度展示</span><span class="nav-value"></span></a>
+<a href="#q9"><span class="nav-index"><span>09</span><svg class="ico" aria-hidden="true"><use href="#check"/></svg></span><span>重开时的来源展示</span><span class="nav-value"></span></a>
+<a href="#q10"><span class="nav-index"><span>10</span><svg class="ico" aria-hidden="true"><use href="#check"/></svg></span><span>多棵树的归类冲突</span><span class="nav-value"></span></a>
+<a href="#q11"><span class="nav-index"><span>11</span><svg class="ico" aria-hidden="true"><use href="#check"/></svg></span><span>旧配置异常时的保存</span><span class="nav-value"></span></a>
+      </nav>
+      <div class="side-actions">
+        <p>建议不代表已选。未选择的项目会标为「待确认」。</p>
+        <button class="btn primary js-only" type="button" data-copy><svg class="ico " aria-hidden="true"><use href="#copy"/></svg>复制反馈</button>
+        <div class="pair js-only">
+          <button class="btn" type="button" data-preview>预览反馈</button>
+          <button class="btn" type="button" data-download><svg class="ico " aria-hidden="true"><use href="#down"/></svg>下载 TXT</button>
+        </div>
+      </div>
+    </div>
+    <p class="privacy"><svg class="ico " aria-hidden="true"><use href="#shield"/></svg><span>仅在本页填写，不会自动发送或保存。请在关闭前复制或下载反馈，再发回给需求对接人。</span></p>
+  </aside>
+</main>
+<div class="mobile js-only"><button type="button" class="btn mobile-count" data-preview>预览反馈 <span id="mcount">0 / 5</span></button><button type="button" class="btn primary" data-copy><svg class="ico " aria-hidden="true"><use href="#copy"/></svg>复制反馈</button></div>
+<dialog id="preview" aria-labelledby="dialog-title">
+  <div class="dialog-top"><h2 id="dialog-title">反馈预览</h2><button class="close-btn" id="close" type="button" aria-label="关闭预览"><svg class="ico " aria-hidden="true"><use href="#closeIcon"/></svg></button></div>
+  <p id="tip">可复制文字或下载 TXT 文件，发回给需求对接人。</p>
+  <textarea readonly aria-label="反馈文字" id="result" rows="13"></textarea>
+  <div class="dialog-actions"><button type="button" class="btn" data-download><svg class="ico " aria-hidden="true"><use href="#down"/></svg>下载 TXT</button><button class="btn primary" data-copy type="button"><svg class="ico " aria-hidden="true"><use href="#copy"/></svg>复制反馈</button></div>
+</dialog>
+<div role="status" aria-live="polite" id="toast" hidden></div>
+<script>
+(function(){
+  "use strict";
+  const $=id=>document.getElementById(id);
+  const cards=Array.from(document.querySelectorAll('.card'));
+  const links=Array.from(document.querySelectorAll('nav a'));
+  const selected=card=>Array.from(card.querySelectorAll('input:checked'));
+  const note=card=>card.querySelector('textarea').value.trim();
+  const letters=card=>selected(card).map(el=>el.value).join('');
+  const preview=$('preview');
+  function update(){
+    let count=0;
+    cards.forEach((card,i)=>{
+      const choice=letters(card),memo=note(card);
+      if(choice) count++;
+      card.querySelector('.clear').hidden=!choice;
+      const details=card.querySelector('.note');
+      details.classList.toggle('has-text',!!memo);
+      details.querySelector('summary span').textContent=memo?'已添加意见':'补充意见';
+      const printNote=card.querySelector('.paper-note');
+      printNote.hidden=!memo;
+      printNote.textContent=memo?'补充意见　'+memo:'';
+      const link=links[i];
+      link.classList.toggle('done',!!choice);
+      link.querySelector('.nav-value').textContent=choice||(memo?'备注':'');
+      link.setAttribute('aria-label','第'+card.id.slice(1)+'项，'+card.dataset.title+'，'+(choice?'已选'+choice:memo?'有备注，待确认':'待确认'));
+    });
+    $('count').textContent=count;
+    $('progress').value=count;
+    $('mcount').textContent=count+' / '+cards.length;
+  }
+  cards.forEach((card,i)=>{
+    card.addEventListener('change',update);
+    card.querySelector('textarea').addEventListener('input',update);
+    card.querySelector('.clear').addEventListener('click',()=>{
+      card.querySelectorAll('input').forEach(el=>{el.checked=false;});
+      update();
+      card.querySelector('input').focus({preventScroll:true});
+    });
+    card.querySelector('.clear').setAttribute('aria-label','取消第'+card.id.slice(1)+'项的选择');
+  });
+  function textFeedback(){
+    const count=cards.filter(card=>letters(card)).length;
+    const lines=['TCS 逻辑树关联配置 · 补充反馈（7–11）  2026-12-21','已选择 '+count+' 项，待确认 '+(cards.length-count)+' 项',''];
+    const codesChosen=cards.filter(card=>letters(card)).map(card=>card.id.slice(1)+letters(card));
+    if(codesChosen.length)lines.push('选项：'+codesChosen.join('、'),'');
+    cards.forEach(card=>{
+      const list=selected(card),memo=note(card);
+      const codes=letters(card);
+      const labels=list.map(el=>el.closest('label').querySelector('strong').textContent);
+      const answer=list.length?labels.join('、'):'待确认';
+      lines.push(card.id.slice(1)+codes+'　'+card.dataset.title+' · '+answer);
+      if(memo)lines.push('　补充意见　'+memo);
+    });
+    return lines.join('\n').trimEnd();
+  }
+  let noticeTimer;
+  function notify(message){
+    if(preview.open){$('tip').textContent=message;return;}
+    clearTimeout(noticeTimer);
+    $('toast').textContent=message;
+    $('toast').hidden=false;
+    noticeTimer=setTimeout(()=>{$('toast').hidden=true;},3000);
+  }
+  function showFeedback(manual){
+    $('result').value=textFeedback();
+    $('tip').textContent=manual?'浏览器未允许自动复制。请手动复制下方文字，或下载 TXT 文件。':'可复制文字或下载 TXT 文件，发回给需求对接人。';
+    if(!preview.open){
+      if(preview.showModal)preview.showModal();
+      else preview.setAttribute('open','');
+    }
+    if(manual){$('result').focus();$('result').select();}
+    $('result').scrollTop=0;
+  }
+  function dismiss(){
+    if(preview.close)preview.close();
+    else preview.removeAttribute('open');
+  }
+  async function copyFeedback(){
+    const text=textFeedback();
+    let copied=false;
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        await navigator.clipboard.writeText(text);
+        copied=true;
+      }
+    }catch(e){}
+    if(!copied){
+      const active=document.activeElement;
+      const field=document.createElement('textarea');
+      field.readOnly=true;field.value=text;
+      field.style.cssText='position:fixed;inset:0 auto auto 0;width:1px;height:1px;opacity:0;';
+      (preview.open?preview:document.body).appendChild(field);
+      try{field.focus();field.select();copied=document.execCommand('copy');}catch(e){}
+      field.remove();
+      if(active&&active.focus)active.focus({preventScroll:true});
+    }
+    if(copied)notify('反馈已复制，可粘贴到聊天中发回。');
+    else showFeedback(true);
+  }
+  function downloadFeedback(){
+    try{
+      const blob=new Blob(['\uFEFF',textFeedback().replace(/\n/g,'\r\n')],{type:'text/plain;charset=utf-8'});
+      const url=URL.createObjectURL(blob),a=document.createElement('a');
+      a.href=url;a.download='TCS逻辑树关联配置-补充反馈-第7至11项.txt';
+      (preview.open?preview:document.body).appendChild(a);
+      a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),20000);
+      notify('已请求下载。若未出现文件，可复制反馈。');
+    }catch(e){showFeedback(true);}
+  }
+  document.querySelectorAll('[data-preview]').forEach(btn=>btn.addEventListener('click',()=>showFeedback(false)));
+  document.querySelectorAll('[data-copy]').forEach(btn=>btn.addEventListener('click',copyFeedback));
+  document.querySelectorAll('[data-download]').forEach(btn=>btn.addEventListener('click',downloadFeedback));
+  $('printBtn').addEventListener('click',()=>{update();window.print();});
+  $('close').addEventListener('click',dismiss);
+  preview.addEventListener('click',event=>{
+    if(event.target!==preview)return;
+    const r=preview.getBoundingClientRect();
+    if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dismiss();
+  });
+  function markCurrent(){
+    let current=0;
+    cards.forEach((card,i)=>{if(card.getBoundingClientRect().top<window.innerHeight*.34)current=i;});
+    if(window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-4)current=cards.length-1;
+    links.forEach((link,i)=>{
+      if(i===current)link.setAttribute('aria-current','location');
+      else link.removeAttribute('aria-current');
+    });
+  }
+  let scheduled=false;
+  function queueMark(){
+    if(scheduled)return;
+    scheduled=true;
+    requestAnimationFrame(()=>{markCurrent();scheduled=false;});
+  }
+  window.addEventListener('scroll',queueMark,{passive:true});
+  window.addEventListener('resize',queueMark);
+  window.addEventListener('pageshow',()=>{update();queueMark();});
+  document.querySelector('.agreed').addEventListener('toggle',queueMark);
+  update();document.body.classList.add('ready');markCurrent();
+})();
+</script>
+</body>
+</html>
