@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>推荐购分享海报 · 二维码生成流程与逻辑</title>
+<style>
+  :root{
+    --ink:#1a1f29; --ink2:#5b6473; --line:#e3e6ec; --line2:#eff1f5;
+    --bg:#fafbfc; --paper:#fff;
+    --accent:#1e5fbf; --accent-soft:#e7eefb;
+    --ok:#1f7a4d; --ok-soft:#e3f1ea;
+    --warn:#9a6b00; --warn-soft:#fbf1d7;
+    --danger:#b53624; --danger-soft:#fbe3df;
+    --font-display:'Inter','PingFang SC','Hiragino Sans GB','Microsoft YaHei',-apple-system,sans-serif;
+    --mono:'SF Mono',ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--bg); color:var(--ink); font-family:var(--font-display); font-size:15px; line-height:1.75; -webkit-font-smoothing:antialiased;}
+  .layout{display:grid; grid-template-columns:258px 1fr; max-width:1360px; margin:0 auto; gap:36px;}
+
+  aside{position:sticky; top:0; align-self:start; height:100vh; overflow:auto; padding:28px 14px 28px 22px; border-right:1px solid var(--line); background:var(--bg);}
+  aside .doc-meta{font-size:11px; color:var(--ink2); text-transform:uppercase; letter-spacing:.12em; margin-bottom:10px;}
+  aside .doc-title{font-weight:700; font-size:14px; line-height:1.4; margin-bottom:18px;}
+  aside nav a{display:block; color:var(--ink2); text-decoration:none; padding:4px 0; font-size:12.5px; padding-left:10px; margin-left:-10px; border-left:2px solid transparent;}
+  aside nav a:hover{color:var(--accent); border-color:var(--accent);}
+  aside nav a.sub{padding-left:22px; font-size:12px;}
+  aside nav .grp{margin-top:10px; font-size:11px; color:#9aa2ae; text-transform:uppercase; letter-spacing:.08em; padding-left:0;}
+
+  main{padding:30px 28px 90px; max-width:960px;}
+  h1{font-size:29px; font-weight:700; letter-spacing:-.015em; margin:0 0 6px;}
+  .subtitle{color:var(--ink2); font-size:14px; margin-bottom:6px;}
+  .meta{display:flex; gap:18px; flex-wrap:wrap; font-size:12.5px; color:var(--ink2); margin:14px 0 24px; padding-bottom:16px; border-bottom:2px solid var(--ink);}
+  .meta div b{color:var(--ink); font-weight:600;}
+  .meta .pill{display:inline-block; border:1px solid var(--line); border-radius:999px; padding:2px 10px; background:var(--paper);}
+
+  h2{font-size:21px; font-weight:700; margin:46px 0 14px; padding-top:14px; scroll-margin-top:20px; border-top:1px solid var(--line2);}
+  h2 .num{font-family:var(--mono); color:var(--ink2); margin-right:10px; font-weight:600; font-size:17px;}
+  h3{font-size:16px; font-weight:700; margin:26px 0 8px;}
+  p{margin:10px 0 14px;}
+  ul,ol{padding-left:24px; margin:10px 0 16px;}
+  ul li,ol li{margin:6px 0;}
+
+  /* 结论卡 */
+  .conclusion{margin:6px 0 10px; padding:22px 24px; background:var(--ok-soft); border:1px solid #bcdcc9; border-radius:12px;}
+  .conclusion .lead{font-size:17px; font-weight:700; margin:0 0 8px;}
+  .conclusion p{margin:6px 0 0; font-size:13.5px;}
+  .conclusion .big{color:var(--ok);}
+
+  /* 提示框 */
+  .callout{margin:14px 0 18px; padding:13px 16px; border-left:3px solid var(--accent); background:var(--accent-soft); border-radius:0 8px 8px 0; font-size:13.5px;}
+  .callout.warn{border-color:var(--warn); background:var(--warn-soft);}
+  .callout.danger{border-color:var(--danger); background:var(--danger-soft);}
+  .callout.ok{border-color:var(--ok); background:var(--ok-soft);}
+  .callout .lbl{font-weight:700; font-size:11px; text-transform:uppercase; letter-spacing:.05em; margin-right:6px;}
+
+  /* 流程图 */
+  .flow{margin:16px 0 10px; display:flex; flex-direction:column; gap:0;}
+  .flow-row{display:flex; align-items:stretch; gap:10px; flex-wrap:wrap;}
+  .node{flex:1 1 130px; min-width:130px; background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:11px 12px;}
+  .node .k{font-size:11px; color:var(--ink2); letter-spacing:.04em; text-transform:uppercase; margin-bottom:4px;}
+  .node .t{font-size:13.5px; font-weight:600; line-height:1.45;}
+  .node .d{font-size:12px; color:var(--ink2); margin-top:3px; line-height:1.5;}
+  .node.hl{border-color:var(--accent); background:var(--accent-soft);}
+  .node.green{border-color:#bcdcc9; background:var(--ok-soft);}
+  .arrow{display:flex; align-items:center; justify-content:center; color:var(--ink2); font-size:16px; padding:0 2px;}
+  .flow-tag{display:inline-block; font-size:11px; font-weight:700; padding:1px 7px; border-radius:6px; margin-right:6px;}
+  .flow-tag.p{background:var(--accent-soft); color:var(--accent);}
+  .flow-tag.t{background:var(--warn-soft); color:var(--warn);}
+
+  /* 步骤卡 */
+  .steps{margin:14px 0 6px; background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:16px 18px;}
+  .steps .stitle{font-size:12px; font-weight:700; color:var(--ink2); text-transform:uppercase; letter-spacing:.04em; margin-bottom:12px;}
+  .step{display:flex; gap:14px; align-items:flex-start; padding:10px 0;}
+  .step + .step{border-top:1px dashed var(--line2);}
+  .step .num{flex:0 0 28px; width:28px; height:28px; border-radius:50%; background:var(--accent-soft); color:var(--accent); font-weight:700; font-size:13px; display:flex; align-items:center; justify-content:center; margin-top:1px;}
+  .step .body{font-size:13.5px;}
+  .step .body b{font-weight:600;}
+  .step .body .sub{display:block; color:var(--ink2); font-size:12px; margin-top:2px;}
+
+  /* 表格 */
+  table.spec{width:100%; border-collapse:collapse; font-size:13px; margin:10px 0 16px; background:var(--paper); border:1px solid var(--line); border-radius:8px; overflow:hidden;}
+  table.spec th, table.spec td{padding:9px 11px; text-align:left; border-bottom:1px solid var(--line2); vertical-align:top;}
+  table.spec th{background:var(--line2); font-weight:600; font-size:12px; border-bottom:1.5px solid var(--line);}
+  table.spec tr:last-child td{border-bottom:none;}
+  table.spec td.c{text-align:center;}
+  td.ok{color:var(--ok); font-weight:600;}
+  td.warn{color:var(--warn); font-weight:600;}
+  td.danger{color:var(--danger); font-weight:600;}
+  code.inline{font-family:var(--mono); font-size:12.5px; background:var(--line2); padding:1px 5px; border-radius:4px;}
+
+  /* 代码块 */
+  pre{background:#0f1720; color:#dbe4ee; font-family:var(--mono); font-size:12.5px; line-height:1.7; padding:14px 16px; border-radius:10px; overflow:auto; margin:10px 0 16px;}
+  pre .c{color:#7d8b9a;}
+  pre .s{color:#9fe6b0;}
+  pre .k{color:#8ec5ff;}
+  pre .n{color:#f2c57c;}
+
+  /* 对比卡片 */
+  .cards{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:14px 0 6px;}
+  .card{background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:16px 16px 12px;}
+  .card .tag{display:inline-block; font-size:11px; font-weight:700; padding:2px 9px; border-radius:10px; margin-bottom:8px;}
+  .card .tag.blue{background:var(--accent-soft); color:var(--accent);}
+  .card .tag.green{background:var(--ok-soft); color:var(--ok);}
+  .card .tag.warn{background:var(--warn-soft); color:var(--warn);}
+  .card .h{font-weight:700; font-size:14px; margin-bottom:6px;}
+  .card ul{padding-left:18px; margin:4px 0 0; font-size:12.5px; color:var(--ink2);}
+  .card ul li{margin:3px 0;}
+
+  .kpi-row{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:14px 0;}
+  .kpi{background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:14px 12px; text-align:center;}
+  .kpi .v{font-size:15px; font-weight:700; color:var(--accent);}
+  .kpi .l{font-size:11.5px; color:var(--ink2); margin-top:4px;}
+
+  .footer{margin-top:60px; padding-top:18px; border-top:1px solid var(--line); font-size:12px; color:var(--ink2);}
+
+  @media(max-width:920px){
+    .layout{grid-template-columns:1fr;}
+    aside{position:static; height:auto; border-right:none; border-bottom:1px solid var(--line);}
+    main{padding:24px 18px 70px;}
+    .cards{grid-template-columns:1fr;}
+    .kpi-row{grid-template-columns:repeat(2,1fr);}
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+  <div class="doc-meta">分享海报 · 二维码逻辑</div>
+  <div class="doc-title">推荐购分享海报<br>二维码生成流程与逻辑</div>
+  <nav>
+    <div class="grp">概览</div>
+    <a href="#s0"><b>0</b> &nbsp;一页看懂</a>
+    <a href="#s1"><b>1</b> &nbsp;整体流程</a>
+    <a href="#s2"><b>2</b> &nbsp;三条链路对比</a>
+    <div class="grp">后端出图（主链路）</div>
+    <a href="#s3"><b>3</b> &nbsp;接口调用链</a>
+    <a href="#s4"><b>4</b> &nbsp;二维码内容怎么拼</a>
+    <a href="#s5"><b>5</b> &nbsp;底图选择与合成</a>
+    <a href="#s6"><b>6</b> &nbsp;成品缓存</a>
+    <div class="grp">其他链路</div>
+    <a href="#s7"><b>7</b> &nbsp;推荐购分享链接</a>
+    <a href="#s8"><b>8</b> &nbsp;经纪人 / 乡村海报</a>
+    <div class="grp">规范与排查</div>
+    <a href="#s9"><b>9</b> &nbsp;配置与参数表</a>
+    <a href="#s10"><b>10</b> &nbsp;技术注意与风险</a>
+    <a href="#s11"><b>11</b> &nbsp;对象已解答 FAQ</a>
+    <a href="#s12"><b>12</b> &nbsp;代码索引</a>
+  </nav>
+</aside>
+
+<main>
+  <h1>推荐购分享海报 · 二维码生成流程与逻辑</h1>
+  <div class="subtitle">面向产品同事与技术同事的流程说明 —— 二维码是固定码还是带参数？海报怎么生成？参数怎么传、怎么归因？</div>
+  <div class="meta">
+    <div><b>模块</b> Partner_v3 / Partner / Broker / Village</div>
+    <div><b>关键组件</b> simple-qrcode + intervention/image</div>
+    <div><b>核心结论</b> <span class="pill">带参数动态码</span></div>
+    <div><b>面向</b> 产品 &amp; 技术</div>
+  </div>
+
+  <!-- 0 -->
+  <h2 id="s0"><span class="num">0</span>一页看懂</h2>
+  <div class="conclusion">
+    <div class="lead">推荐购分享海报的二维码<span class="big">不是固定码</span>，而是<span class="big">按分享人动态生成的带参数码</span>。</div>
+    <p>二维码里装的是一个 URL，URL 上的 <code class="inline">code</code> 参数是 <b>base64(JSON)</b>，核心携带 <b>分享人邀请码 invite_code</b>，以及按场景可选的 <b>奖励方式 award_type / 车系 / 门店</b>。用户扫码后，前端解码 <code class="inline">code</code> 即可拿到分享人身份，从而完成“谁分享的 → 谁留资 → 归属哪条线索”的归因。</p>
+  </div>
+  <div class="kpi-row">
+    <div class="kpi"><div class="v">invite_code</div><div class="l">分享人邀请码（必带）</div></div>
+    <div class="kpi"><div class="v">award_type</div><div class="l">奖励方式（海报/留资）</div></div>
+    <div class="kpi"><div class="v">base64(JSON)</div><div class="l">code 参数编码方式</div></div>
+    <div class="kpi"><div class="v">按参数缓存</div><div class="l">同参数复用，参数变则新图</div></div>
+  </div>
+
+  <div class="callout">
+    <span class="lbl">给产品</span>每个分享人生成的海报二维码都不同（因为带了自己的邀请码）；同一人、同奖励方式会复用同一张海报文件，不会重复生成。
+  </div>
+  <div class="callout">
+    <span class="lbl">给技术</span>后端有两条承载方式：<b>保客分享海报</b>由后端直接合成图片（二维码嵌进底图）；<b>推荐购分享链接</b>接口只返回带参 URL，海报图由前端生成。两条都通过 <code class="inline">?code=base64(json)</code> 传参。
+  </div>
+
+  <!-- 1 -->
+  <h2 id="s1"><span class="num">1</span>整体流程（保客分享海报）</h2>
+  <p>以“后端出图”这条主链路为例，从合伙人发起分享到用户扫码归因：</p>
+  <div class="flow">
+    <div class="flow-row">
+      <div class="node hl">
+        <div class="k">① 发起分享</div>
+        <div class="t">合伙人点击分享</div>
+        <div class="d">前端调用分享接口，带上 award_type</div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="node">
+        <div class="k">② 后端取身份</div>
+        <div class="t">拿分享人邀请码</div>
+        <div class="d">用登录态查当前用户的 invite_code</div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="node">
+        <div class="k">③ 拼二维码 URL</div>
+        <div class="t">code = base64(JSON)</div>
+        <div class="d">携带 invite_code + award_type</div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="node">
+        <div class="k">④ 生成二维码</div>
+        <div class="t">simple-qrcode 出 PNG</div>
+        <div class="d">叠加 logo，嵌入底图对应位置</div>
+      </div>
+    </div>
+    <div style="text-align:center;color:#9aa2ae;font-size:12px;padding:6px 0;">↓ 海报成品返回给前端，用户保存/分享 ↓</div>
+    <div class="flow-row">
+      <div class="node">
+        <div class="k">⑤ 用户扫码</div>
+        <div class="t">打开活动落地页</div>
+        <div class="d">URL 携带 ?code=base64(json)</div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="node">
+        <div class="k">⑥ 前端解码</div>
+        <div class="t">取出 invite_code</div>
+        <div class="d">识别是谁分享的</div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="node">
+        <div class="k">⑦ 留资提交</div>
+        <div class="t">留资接口带邀请码</div>
+        <div class="d">按 invite_code 找分享人</div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="node green">
+        <div class="k">⑧ 归因落库</div>
+        <div class="t">生成留资 / 线索</div>
+        <div class="d">绑定分享人，后续进积分/审核/回访</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2 -->
+  <h2 id="s2"><span class="num">2</span>三条链路对比：谁生成二维码？</h2>
+  <p>项目里“分享二维码/海报”不止一处，入口和职责不同，先分清是哪一条：</p>
+  <div class="cards">
+    <div class="card">
+      <span class="tag blue">后端出图 · 主链路</span>
+      <div class="h">保客分享海报</div>
+      <ul>
+        <li>入口：<code class="inline">/shareRetained-bk</code></li>
+        <li>二维码图：<b>后端生成</b></li>
+        <li>URL：指向保客活动落地页</li>
+        <li>参数：<code class="inline">invite_code</code> + <code class="inline">award_type</code></li>
+        <li>有成品缓存</li>
+      </ul>
+    </div>
+    <div class="card">
+      <span class="tag green">后端出链接</span>
+      <div class="h">推荐购分享链接</div>
+      <ul>
+        <li>入口：<code class="inline">/recommend/share-info</code> 等</li>
+        <li>二维码图：<b>前端生成</b></li>
+        <li>返回：<code class="inline">mini_url</code> / <code class="inline">wx_h5_url</code></li>
+        <li>参数：<code class="inline">invite_code</code>（+ 可选 award_type / 车系门店）</li>
+        <li>前端用链接自己出海报</li>
+      </ul>
+    </div>
+    <div class="card">
+      <span class="tag warn">后端出图 · 其他业务</span>
+      <div class="h">经纪人 / 乡村海报</div>
+      <ul>
+        <li>入口：Broker / Village 的 qrcode 接口</li>
+        <li>二维码图：<b>后端生成</b></li>
+        <li>参数：<code class="inline">broker_user_id</code> + 可选 <code class="inline">car_series_id</code></li>
+        <li>有成品缓存</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout warn">
+    <span class="lbl">注意</span>下文第 3~6 节聚焦<b>主链路：保客分享海报</b>（后端出图）。推荐购分享链接与经纪人海报分别在第 7、8 节简述。
+  </div>
+
+  <!-- 3 -->
+  <h2 id="s3"><span class="num">3</span>主链路：接口调用链</h2>
+  <p>从前端请求到生成海报图片，调用顺序如下：</p>
+  <div class="steps">
+    <div class="stitle">CALL CHAIN</div>
+    <div class="step">
+      <div class="num">1</div>
+      <div class="body"><b>路由入口</b> <code class="inline">Partner_v3/Routers/api.php</code>：<code class="inline">GET /shareRetained-bk</code>
+        <span class="sub">映射到 RetainedCapitalController@shareRetainedsBaoke</span></div>
+    </div>
+    <div class="step">
+      <div class="num">2</div>
+      <div class="body"><b>Controller 校验参数</b> <code class="inline">RetainedCapitalController::shareRetainedsBaoke</code>
+        <span class="sub">先校验 award_type 必填；取当前登录用户（NewAuthJr::userInfo），然后调用 Repository。</span></div>
+    </div>
+    <div class="step">
+      <div class="num">3</div>
+      <div class="body"><b>Repository 写分享流水 + 出海报</b> <code class="inline">HhrPartnerRepositories::shareRetainedNew</code>
+        <span class="sub">校验合伙人签约态/冻结态 → 写 hhr_share_daily_new 分享流水 → 事务内调用 makePoster 生成海报。</span></div>
+    </div>
+    <div class="step">
+      <div class="num">4</div>
+      <div class="body"><b>makePoster 生成海报</b> <code class="inline">HhrPartnerRepositories::makePoster</code>
+        <span class="sub">选底图 → 拼 URL → 生成二维码 → 合成到海报 → 落盘 → 返回 file_url。</span></div>
+    </div>
+    <div class="step">
+      <div class="num">5</div>
+      <div class="body"><b>createQrcode 生成二维码</b> <code class="inline">HhrPartnerRepositories::createQrcode</code>
+        <span class="sub">simple-qrcode 输出 PNG，merge 一个 logo，返回图片对象供合成。</span></div>
+    </div>
+  </div>
+  <pre><span class="c">// 返回给前端的数据结构（节选）</span>
+{
+  <span class="s">"share_id"</span>: <span class="n">123456</span>,          <span class="c">// 本次分享流水 ID</span>
+  <span class="s">"award_type"</span>: <span class="s">"1"</span>,           <span class="c">// 奖励方式</span>
+  <span class="s">"share_poster"</span>: <span class="s">"https://.../uploadImage/hhr-share-img/BAOKE_xxx.png"</span>
+}</pre>
+
+  <!-- 4 -->
+  <h2 id="s4"><span class="num">4</span>二维码里到底是什么？（核心）</h2>
+  <p>二维码的“内容”不是一段固定文本，而是下面这个动态拼出来的 URL：</p>
+  <pre><span class="k">$invite_code</span> = $partner-&gt;invite_code ?? <span class="s">''</span>;
+
+<span class="c">// 注意：链接只保留邀请码，不再带车系/门店参数</span>
+<span class="k">$payload</span> = [
+    <span class="s">'invite_code'</span> =&gt; <span class="k">$invite_code</span>,
+    <span class="s">'award_type'</span>  =&gt; <span class="k">$params</span>[<span class="s">'award_type'</span>],
+];
+<span class="k">$code</span> = base64_encode(json_encode(<span class="k">$payload</span>, JSON_UNESCAPED_UNICODE));
+
+<span class="k">$url</span> = config(<span class="s">'api.hhr_baoke_scan_uri'</span>)
+       . <span class="s">'hhr_baoke_activity?code='</span> . <span class="k">$code</span>;</pre>
+
+  <h3>参数含义</h3>
+  <table class="spec">
+    <thead><tr><th style="width:150px">字段</th><th style="width:90px">是否必带</th><th>说明</th><th style="width:180px">产品视角</th></tr></thead>
+    <tbody>
+      <tr><td><code class="inline">invite_code</code></td><td class="c ok">必带</td><td>分享人（合伙人）的邀请码，是归因的主键。</td><td>决定“这个人分享的”</td></tr>
+      <tr><td><code class="inline">award_type</code></td><td class="c ok">必带</td><td>奖励方式，区分留资奖励/购车奖励等；同时决定海报底图（见第 5 节）。</td><td>决定文案与底图版本</td></tr>
+      <tr><td><code class="inline">car_series_id</code></td><td class="c">不带</td><td>本链路已移除（注释：链接仅保留邀请码）。</td><td>不再区分到车系</td></tr>
+      <tr><td><code class="inline">dealer_id / dealer_code / dealer_name</code></td><td class="c">不带</td><td>同上，本链路已移除。</td><td>不再区分到门店</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <span class="lbl">举例</span>假设分享人邀请码为 <code class="inline">ABC123</code>，award_type 为 <code class="inline">1</code>，则 JSON 为
+    <code class="inline">{"invite_code":"ABC123","award_type":"1"}</code>，base64 后拼到
+    <code class="inline">hhr_baoke_activity?code=...</code>，该 URL 即被写进二维码。
+  </div>
+
+  <div class="callout warn">
+    <span class="lbl">历史差异</span>早期海报链接可能带车系/门店参数，当前代码注释明确“仅保留邀请码”，属于有意收敛参数。
+  </div>
+
+  <!-- 5 -->
+  <h2 id="s5"><span class="num">5</span>底图选择与二维码合成</h2>
+
+  <h3>① 用哪张底图？</h3>
+  <p>由 <code class="inline">award_type</code> 决定从公告配置（<code class="inline">hhr_notice</code>）里取哪张图：</p>
+  <table class="spec">
+    <thead><tr><th style="width:190px">award_type</th><th>取哪张底图</th><th style="width:210px">配置项</th></tr></thead>
+    <tbody>
+      <tr><td class="c"><b>2 或 3</b></td><td>“有奖励”海报底图</td><td><code class="inline">award_poster_notice_id</code>（默认 130）</td></tr>
+      <tr><td class="c">其他值</td><td>“无奖励”海报底图</td><td><code class="inline">award_no_poster_notice_id</code>（默认 131）</td></tr>
+    </tbody>
+  </table>
+  <p>如果配置的图片不存在或物理文件缺失，会抛异常导致海报生成失败（前端会提示“海报生成失败”）。</p>
+
+  <h3>② 二维码怎么合成进底图？</h3>
+  <div class="steps">
+    <div class="stitle">合成过程（intervention/image）</div>
+    <div class="step">
+      <div class="num">1</div>
+      <div class="body"><b>读取底图</b>：取底图高宽，创建同尺寸画布，把底图铺满。</div>
+    </div>
+    <div class="step">
+      <div class="num">2</div>
+      <div class="body"><b>生成二维码</b>：尺寸约为底图宽度的 <b>38%</b>（<code class="inline">w = width * 0.38</code>），边距 1，中间合并 logo。</div>
+    </div>
+    <div class="step">
+      <div class="num">3</div>
+      <div class="body"><b>定位粘贴</b>：二维码贴到底图左上方向约 <b>X = 宽 31.1%、Y = 高 69.4%</b> 的位置。</div>
+    </div>
+    <div class="step">
+      <div class="num">4</div>
+      <div class="body"><b>保存落盘</b>：输出到 <code class="inline">/uploadImage/hhr-share-img/</code>，返回可访问 URL。</div>
+    </div>
+  </div>
+  <div class="callout">
+    <span class="lbl">已下线</span>早期会在海报上绘制经纪人姓名，现已注释掉（“更换分享海报底图，不再写入经纪人姓名”）。
+  </div>
+
+  <!-- 6 -->
+  <h2 id="s6"><span class="num">6</span>成品缓存：同一张图只生成一次</h2>
+  <p>生成前会先算一个文件名，如果文件已存在直接返回，不重复生成：</p>
+  <pre><span class="k">$userFilename</span> = <span class="s">'BAOKE_'</span>
+    . <span class="k">$params</span>[<span class="s">'user_id'</span>] . <span class="s">'_'</span>
+    . md5(<span class="k">$params</span>[<span class="s">'user_id'</span>] . <span class="k">$url</span> . <span class="k">$background_file</span>)
+    . <span class="s">'.png'</span>;</pre>
+  <table class="spec">
+    <thead><tr><th style="width:210px">缓存 key 组成</th><th>作用</th></tr></thead>
+    <tbody>
+      <tr><td><code class="inline">user_id</code></td><td>区分分享人</td></tr>
+      <tr><td><code class="inline">url</code></td><td>URL 变了（如邀请码/奖励方式变）→ 新图</td></tr>
+      <tr><td><code class="inline">background_file</code></td><td>底图变了 → 新图</td></tr>
+    </tbody>
+  </table>
+  <p>因此：<b>同一人 + 同参数</b>命中缓存直接复用；<b>邀请码、奖励方式或底图</b>任一变化，md5 变化，生成新文件。</p>
+  <div class="callout warn">
+    <span class="lbl">要留意</span>参数变化会产生新文件、旧文件不会自动清理，长期会累积；底图运营频繁更换也会放大这一点。
+  </div>
+
+  <!-- 7 -->
+  <h2 id="s7"><span class="num">7</span>推荐购分享链接（后端只出链接，图由前端出）</h2>
+  <p>推荐购（用户端“推荐好友购车”）的分享入口，后端返回的是<b>带参链接</b>，不是海报图；前端/小程序拿链接再自己生成二维码或海报。</p>
+
+  <h3>接口</h3>
+  <ul>
+    <li><code class="inline">GET /recommend/share-info</code> → <code class="inline">RecommondController::shareInfo</code></li>
+    <li><code class="inline">GET /get-ariya-share</code> → <code class="inline">RecommondController::getAriyaShare</code>（Ariya 板块）</li>
+  </ul>
+
+  <h3>返回结构（节选）</h3>
+  <pre>{
+  <span class="s">"mini"</span>: {
+    <span class="s">"mini_url"</span>: <span class="s">"小程序路径?code=base64(json)"</span>,
+    <span class="s">"wx_h5_url"</span>: <span class="s">"H5链接?code=base64(json)"</span>,
+    <span class="s">"title"</span>, <span class="s">"desc"</span>, <span class="s">"img"</span>
+  },
+  <span class="s">"app"</span>: { <span class="s">"content"</span>: <span class="s">"带昵称和链接的分享文案"</span> }
+}</pre>
+
+  <h3>code 参数按场景不同</h3>
+  <table class="spec">
+    <thead><tr><th style="width:210px">入口</th><th>code 里带的字段</th></tr></thead>
+    <tbody>
+      <tr><td><code class="inline">/recommend/share-info</code></td><td><code class="inline">invite_code</code>、可选 <code class="inline">award_type</code></td></tr>
+      <tr><td><code class="inline">/get-ariya-share</code></td><td><code class="inline">invite_code</code>、<code class="inline">car_series_id</code>、<code class="inline">dealer_id</code>、<code class="inline">dealer_name</code></td></tr>
+    </tbody>
+  </table>
+  <div class="callout">
+    <span class="lbl">给技术</span>getAriyaShare 里还有“邀请码为空时用 md5 兜底生成”的逻辑（临时修复），而 shareInfo 与保客 makePoster 主链路都没有该兜底。前端对接时不要把邀请码空当成“固定码”。
+  </div>
+
+  <!-- 8 -->
+  <h2 id="s8"><span class="num">8</span>经纪人 / 乡村海报（另一条后端出图链路）</h2>
+  <p>Broker 与 Village 模块的 <code class="inline">qrcode</code> 接口逻辑类似：拼带参 URL → 生成二维码 → 叠到底图 → 按文件名缓存。</p>
+  <table class="spec">
+    <thead><tr><th style="width:110px">模块</th><th>落地页 URL</th><th style="width:200px">参数</th></tr></thead>
+    <tbody>
+      <tr><td>Broker</td><td><code class="inline">nissan_website_uri + ext/node-activity/middleman/referredInfo?...</code></td><td><code class="inline">broker_user_id</code>、可选 <code class="inline">car_series_id</code></td></tr>
+      <tr><td>Village</td><td><code class="inline">nissan_website_uri + ext/node-activity/village/referredInfo?...</code></td><td><code class="inline">broker_user_id</code>、可选 <code class="inline">car_series_id</code></td></tr>
+    </tbody>
+  </table>
+  <p>缓存文件名分别以 <code class="inline">BROKER_</code> / <code class="inline">VILLAGE_</code> 开头，md5 基于 <code class="inline">real_name + url</code>。</p>
+
+  <!-- 9 -->
+  <h2 id="s9"><span class="num">9</span>配置与参数速查表</h2>
+  <table class="spec">
+    <thead><tr><th style="width:250px">配置项</th><th style="width:150px">默认/说明</th><th>用途</th></tr></thead>
+    <tbody>
+      <tr><td><code class="inline">api.hhr_baoke_scan_uri</code></td><td>环境变量 HHR_BAOKE_SCAN_URI</td><td>保客海报二维码落地页域名</td></tr>
+      <tr><td><code class="inline">common.award_poster_notice_id</code></td><td>默认 130</td><td>“有奖励”海报底图（公告表 ID）</td></tr>
+      <tr><td><code class="inline">common.award_no_poster_notice_id</code></td><td>默认 131</td><td>“无奖励”海报底图（公告表 ID）</td></tr>
+      <tr><td><code class="inline">common.recom_url</code></td><td>环境变量 RECOM_URL</td><td>推荐购 H5 链接基础地址</td></tr>
+      <tr><td><code class="inline">common.mini_url</code></td><td>环境变量 MINI_URL</td><td>小程序分享路径基础地址</td></tr>
+      <tr><td>logo 文件</td><td><code class="inline">storage/share-page/favicon.png</code></td><td>二维码中心合并的 logo</td></tr>
+    </tbody>
+  </table>
+  <p>参数速查：</p>
+  <table class="spec">
+    <thead><tr><th style="width:150px">参数</th><th style="width:130px">出现位置</th><th>含义</th></tr></thead>
+    <tbody>
+      <tr><td><code class="inline">invite_code</code></td><td>海报 &amp; 推荐购链接</td><td>分享人邀请码（归因主键）</td></tr>
+      <tr><td><code class="inline">award_type</code></td><td>保客海报 / share-info 可选</td><td>奖励方式；决定底图与留资奖励档位</td></tr>
+      <tr><td><code class="inline">car_series_id</code></td><td>Ariya分享 / 经纪人海报</td><td>车系 ID</td></tr>
+      <tr><td><code class="inline">dealer_id / dealer_code / dealer_name</code></td><td>Ariya分享</td><td>门店信息</td></tr>
+      <tr><td><code class="inline">broker_user_id</code></td><td>Broker / Village 海报</td><td>经纪人/乡村用户 ID</td></tr>
+    </tbody>
+  </table>
+
+  <!-- 10 -->
+  <h2 id="s10"><span class="num">10</span>技术注意与风险点</h2>
+  <table class="spec">
+    <thead><tr><th style="width:170px">风险点</th><th>说明与建议</th><th style="width:90px">影响</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>base64 不是 URL-safe</b></td>
+        <td>标准 base64 会含 <code class="inline">+ / =</code>，直接拼在 <code class="inline">?code=</code> 后，<code class="inline">+</code> 可能被服务端当成空格。建议接入方解码前做 URL 解码/兼容，或后端改 URL-safe base64。</td>
+        <td class="c warn">中</td>
+      </tr>
+      <tr>
+        <td><b>缓存文件不清理</b></td>
+        <td>参数/底图变化生成新文件，旧图残留；运营频繁换底图时磁盘会增长，建议定期清理或加过期策略。</td>
+        <td class="c warn">中</td>
+      </tr>
+      <tr>
+        <td><b>底图配置缺失即失败</b></td>
+        <td>公告配置的底图 ID 或物理文件不存在会抛异常，海报生成失败并回滚分享流水；上线前需确认公告配置存在。</td>
+        <td class="c danger">高</td>
+      </tr>
+      <tr>
+        <td><b>邀请码兜底不一致</b></td>
+        <td>getAriyaShare 有“邀请码为空时 md5 兜底”，shareInfo 与保客 makePoster 没有；若合伙人 <code class="inline">invite_code</code> 为空会生成空邀请码海报。</td>
+        <td class="c warn">中</td>
+      </tr>
+      <tr>
+        <td><b>参数收敛的历史差异</b></td>
+        <td>保客海报 URL 已不再带车系/门店参数；老版本或外部系统若依赖这些参数，会取不到值。</td>
+        <td class="c warn">中</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- 11 -->
+  <h2 id="s11"><span class="num">11</span>FAQ（对象已解答）</h2>
+  <div class="steps">
+    <div class="stitle">PRODUCT &amp; TECH FAQ</div>
+    <div class="step"><div class="num">Q</div><div class="body"><b>二维码是固定的吗？</b>
+      <span class="sub">不是。按分享人动态生成，携带 invite_code；同一人同参数会复用同一张已生成的海报图。</span></div></div>
+    <div class="step"><div class="num">Q</div><div class="body"><b>扫码后怎么知道是谁分享的？</b>
+      <span class="sub">落地页拿到 <code class="inline">code</code>，base64 解码 JSON，取 invite_code 即可识别分享人并做留资归因。</span></div></div>
+    <div class="step"><div class="num">Q</div><div class="body"><b>有奖励和无奖励海报怎么区分？</b>
+      <span class="sub">award_type 为 2 或 3 用“有奖励”底图（默认公告 130），否则用“无奖励”底图（默认公告 131）。</span></div></div>
+    <div class="step"><div class="num">Q</div><div class="body"><b>推荐购链接接口为什么没返回海报图？</b>
+      <span class="sub">该类接口只返回带参的 mini_url / wx_h5_url，海报/二维码由前端生成；只有保客分享接口与经纪人/乡村接口由后端合成图。</span></div></div>
+    <div class="step"><div class="num">Q</div><div class="body"><b>改了奖励方式/底图，用户会拿到旧图吗？</b>
+      <span class="sub">不会。文件名 md5 含 url 与底图路径，参数或底图变化会生成新文件。</span></div></div>
+  </div>
+
+  <!-- 12 -->
+  <h2 id="s12"><span class="num">12</span>代码索引</h2>
+  <table class="spec">
+    <thead><tr><th style="width:230px">文件</th><th>关键位置</th></tr></thead>
+    <tbody>
+      <tr><td>Modules/Partner_v3/Routers/api.php</td><td>第 193 行 <code class="inline">/shareRetained-bk</code>；第 185 行 <code class="inline">/recommend/share-info</code>；第 96 行 <code class="inline">/get-ariya-share</code></td></tr>
+      <tr><td>.../Partner_v3/Controllers/Api/RetainedCapitalController.php</td><td>第 451 行 <code class="inline">shareRetainedsBaoke</code></td></tr>
+      <tr><td>.../Partner/Repositories/HhrPartnerRepositories.php</td><td>第 1461 行 <code class="inline">shareRetainedNew</code>；第 1518 行 <code class="inline">makePoster</code>；第 1556-1559 行 URL/参数；第 1597 行 <code class="inline">createQrcode</code></td></tr>
+      <tr><td>.../Partner_v3/Controllers/Api/RecommondController.php</td><td>第 722 行 <code class="inline">shareInfo</code>；第 651 行 <code class="inline">getAriyaShare</code>；第 128 行 <code class="inline">carList</code></td></tr>
+      <tr><td>.../Broker/Controllers/Api/BrokerUserController.php</td><td>第 67 行 <code class="inline">qrcode</code>；第 120 行 <code class="inline">createQrcode</code></td></tr>
+      <tr><td>.../Village/Controllers/Api/BrokerUserController.php</td><td>第 77 行 <code class="inline">qrcode</code>；第 130 行 <code class="inline">createQrcode</code></td></tr>
+      <tr><td>config/common.php</td><td>第 460/462 行海报公告 ID</td></tr>
+      <tr><td>config/api.php</td><td>第 218 行 <code class="inline">hhr_baoke_scan_uri</code></td></tr>
+    </tbody>
+  </table>
+
+  <div class="footer">
+    说明文档 · 基于仓库当前代码梳理（2026-12-24）。代码行号可能随迭代变动，以实际文件为准。
+  </div>
+</main>
+</div>
+</body>
+</html>
