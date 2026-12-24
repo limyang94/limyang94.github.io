@@ -114,6 +114,30 @@
   .kpi .v{font-size:15px; font-weight:700; color:var(--accent);}
   .kpi .l{font-size:11.5px; color:var(--ink2); margin-top:4px;}
 
+  /* 图示（流程图 / 时序图） */
+  .diag{margin:16px 0 22px; background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:16px 16px 10px; overflow-x:auto;}
+  .diag-title{font-size:12px; font-weight:700; color:var(--ink2); letter-spacing:.06em; text-transform:uppercase; margin-bottom:10px;}
+  .diag svg{display:block; width:100%; min-width:720px; height:auto;}
+  .diag svg text{font-family:var(--font-display); fill:var(--ink);}
+  .diag svg .t-title{font-size:12.5px; font-weight:600;}
+  .diag svg .t-sub{font-size:11px; fill:var(--ink2);}
+  .diag svg .t-step{font-size:11px; fill:var(--accent); font-weight:700;}
+  .diag svg .t-label{font-size:11px; fill:var(--ink2);}
+  .diag svg .t-actor{font-size:12px; font-weight:600;}
+  .diag svg .box{fill:#fff; stroke:#c9d0db; stroke-width:1.2;}
+  .diag svg .box-hl{fill:#e7eefb; stroke:#1e5fbf; stroke-width:1.3;}
+  .diag svg .box-green{fill:#e3f1ea; stroke:#8fc4a8; stroke-width:1.3;}
+  .diag svg .box-warn{fill:#fbf1d7; stroke:#d9b85c; stroke-width:1.2;}
+  .diag svg .actor{fill:#fff; stroke:#1e5fbf; stroke-width:1.3;}
+  .diag svg .life{stroke:#c9d0db; stroke-width:1.2; stroke-dasharray:5 5;}
+  .diag svg .msg{stroke:#1e5fbf; stroke-width:1.4; fill:none;}
+  .diag svg .msg-ret{stroke:#1f7a4d; stroke-width:1.4; fill:none; stroke-dasharray:5 4;}
+  .diag svg .msg-ok{stroke:#1f7a4d; stroke-width:1.4; fill:none; stroke-dasharray:5 4;}
+  .diag svg .self{stroke:#1e5fbf; stroke-width:1.3; fill:none;}
+  .diag svg .note{fill:#f4f7fb; stroke:#c9d0db; stroke-width:1;}
+  .diag svg .divider{stroke:#d9b85c; stroke-width:1; stroke-dasharray:4 4;}
+  .diag-legend{display:flex; gap:16px; flex-wrap:wrap; font-size:11.5px; color:var(--ink2); margin-top:8px; padding-left:2px;}
+
   .footer{margin-top:60px; padding-top:18px; border-top:1px solid var(--line); font-size:12px; color:var(--ink2);}
 
   @media(max-width:920px){
@@ -235,6 +259,186 @@
         <div class="t">生成留资 / 线索</div>
         <div class="d">绑定分享人，后续进积分/审核/回访</div>
       </div>
+    </div>
+  </div>
+
+  <div class="diag">
+    <div class="diag-title">流程图 · 保客分享海报（后端出图 + 扫码归因）</div>
+    <svg viewBox="0 0 900 654" role="img" aria-label="保客分享海报流程图">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#1e5fbf"/>
+        </marker>
+        <marker id="ar-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#1f7a4d"/>
+        </marker>
+      </defs>
+
+      <!-- 节点 ① -->
+      <rect class="box-hl" x="280" y="8" width="340" height="58" rx="10"/>
+      <text class="t-title" x="450" y="32" text-anchor="middle">① 合伙人点击分享</text>
+      <text class="t-sub" x="450" y="50" text-anchor="middle">GET /shareRetained-bk?user_id&amp;award_type</text>
+
+      <line class="msg" x1="450" y1="66" x2="450" y2="92" marker-end="url(#ar)"/>
+
+      <!-- 节点 ② -->
+      <rect class="box" x="280" y="96" width="340" height="58" rx="10"/>
+      <text class="t-title" x="450" y="120" text-anchor="middle">② Controller 校验参数</text>
+      <text class="t-sub" x="450" y="138" text-anchor="middle">RetainedCapitalController::shareRetainedsBaoke</text>
+
+      <line class="msg" x1="450" y1="154" x2="450" y2="180" marker-end="url(#ar)"/>
+
+      <!-- 节点 ③ -->
+      <rect class="box" x="280" y="184" width="340" height="62" rx="10"/>
+      <text class="t-title" x="450" y="208" text-anchor="middle">③ 校验签约 / 冻结 → 写分享流水</text>
+      <text class="t-sub" x="450" y="226" text-anchor="middle">shareRetainedNew → hhr_share_daily_new</text>
+
+      <line class="msg" x1="450" y1="246" x2="450" y2="272" marker-end="url(#ar)"/>
+
+      <!-- 节点 ④ -->
+      <rect class="box" x="280" y="276" width="340" height="62" rx="10"/>
+      <text class="t-title" x="450" y="300" text-anchor="middle">④ makePoster：选底图</text>
+      <text class="t-sub" x="450" y="318" text-anchor="middle">award_type → 公告 130（有奖）/ 131（无奖）</text>
+
+      <line class="msg" x1="450" y1="338" x2="450" y2="356" marker-end="url(#ar)"/>
+
+      <!-- 判 ⑤ 缓存 -->
+      <polygon class="box-warn" points="450,360 590,404 450,448 310,404"/>
+      <text class="t-title" x="450" y="408" text-anchor="middle" style="font-size:11.5px;">⑤ 缓存文件已存在？</text>
+
+      <!-- 命中分支 -->
+      <line class="msg-ret" x1="590" y1="404" x2="628" y2="404" marker-end="url(#ar-ok)"/>
+      <text class="t-label" x="606" y="395" text-anchor="middle">是</text>
+      <rect class="box-green" x="632" y="376" width="252" height="56" rx="10"/>
+      <text class="t-title" x="758" y="400" text-anchor="middle">复用已有 PNG</text>
+      <text class="t-sub" x="758" y="418" text-anchor="middle">BAOKE_{user_id}_{md5}.png</text>
+
+      <!-- 未命中分支 -->
+      <line class="msg" x1="450" y1="448" x2="450" y2="484" marker-end="url(#ar)"/>
+      <text class="t-label" x="460" y="472">否</text>
+      <rect class="box-warn" x="290" y="488" width="320" height="64" rx="10"/>
+      <text class="t-title" x="450" y="512" text-anchor="middle">未命中：生成新海报</text>
+      <text class="t-sub" x="450" y="530" text-anchor="middle">code=base64(JSON) → createQrcode → 合成 → 落盘</text>
+
+      <!-- 汇总到返回 -->
+      <line class="msg" x1="450" y1="552" x2="450" y2="582" marker-end="url(#ar)"/>
+      <path class="msg-ok" d="M758,432 L758,613 L642,613" fill="none" stroke="#1f7a4d" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#ar-ok)"/>
+
+      <rect class="box-green" x="260" y="586" width="380" height="54" rx="10"/>
+      <text class="t-title" x="450" y="609" text-anchor="middle">⑥ 返回 share_poster 到前端</text>
+      <text class="t-sub" x="450" y="627" text-anchor="middle">用户保存 / 转发海报 → 扫码进入落地页解码 code 完成归因</text>
+    </svg>
+    <div class="diag-legend">
+      <span>实线 = 调用 / 生成</span>
+      <span>虚线绿线 = 命中缓存直接复用</span>
+      <span>缓存键 = md5(user_id + url + background_file)</span>
+    </div>
+  </div>
+
+  <div class="diag">
+    <div class="diag-title">时序图 · 保客分享海报（前后端 + 扫码归因）</div>
+    <svg viewBox="0 0 880 800" role="img" aria-label="保客分享海报时序图">
+      <defs>
+        <marker id="sm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#1e5fbf"/>
+        </marker>
+        <marker id="sr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#1f7a4d"/>
+        </marker>
+      </defs>
+
+      <!-- 参与者 -->
+      <rect class="actor" x="3" y="10" width="118" height="40" rx="8"/>
+      <text class="t-actor" x="62" y="27" text-anchor="middle">合伙人前端</text>
+      <text class="t-sub" x="62" y="41" text-anchor="middle">小程序 / H5</text>
+
+      <rect class="actor" x="137" y="10" width="118" height="40" rx="8"/>
+      <text class="t-actor" x="196" y="27" text-anchor="middle">Controller</text>
+      <text class="t-sub" x="196" y="41" text-anchor="middle">shareRetainedsBaoke</text>
+
+      <rect class="actor" x="277" y="10" width="118" height="40" rx="8"/>
+      <text class="t-actor" x="336" y="27" text-anchor="middle">Repository</text>
+      <text class="t-sub" x="336" y="41" text-anchor="middle">shareRetainedNew</text>
+
+      <rect class="actor" x="433" y="10" width="118" height="40" rx="8"/>
+      <text class="t-actor" x="492" y="27" text-anchor="middle">makePoster</text>
+      <text class="t-sub" x="492" y="41" text-anchor="middle">二维码 / 合成</text>
+
+      <rect class="actor" x="581" y="10" width="118" height="40" rx="8"/>
+      <text class="t-actor" x="640" y="27" text-anchor="middle">文件存储</text>
+      <text class="t-sub" x="640" y="41" text-anchor="middle">uploadImage</text>
+
+      <rect class="actor" x="741" y="10" width="118" height="40" rx="8"/>
+      <text class="t-actor" x="800" y="27" text-anchor="middle">扫码用户</text>
+      <text class="t-sub" x="800" y="41" text-anchor="middle">落地页 H5</text>
+
+      <!-- 生命线 -->
+      <line class="life" x1="62" y1="50" x2="62" y2="790"/>
+      <line class="life" x1="196" y1="50" x2="196" y2="790"/>
+      <line class="life" x1="336" y1="50" x2="336" y2="790"/>
+      <line class="life" x1="492" y1="50" x2="492" y2="790"/>
+      <line class="life" x1="640" y1="50" x2="640" y2="790"/>
+      <line class="life" x1="800" y1="50" x2="800" y2="790"/>
+
+      <!-- 1 -->
+      <line class="msg" x1="62" y1="92" x2="192" y2="92" marker-end="url(#sm)"/>
+      <text class="t-title" x="129" y="84" text-anchor="middle" style="font-size:11px;">GET /shareRetained-bk</text>
+      <!-- 2 -->
+      <line class="msg" x1="196" y1="130" x2="332" y2="130" marker-end="url(#sm)"/>
+      <text class="t-title" x="266" y="122" text-anchor="middle" style="font-size:11px;">shareRetainedNew(award_type)</text>
+      <!-- 3 self -->
+      <path class="self" d="M336,168 H364 V188 H338" marker-end="url(#sm)"/>
+      <text class="t-label" x="372" y="164">校验签约 / 冻结 → 写分享流水</text>
+      <!-- 4 -->
+      <line class="msg" x1="336" y1="216" x2="488" y2="216" marker-end="url(#sm)"/>
+      <text class="t-title" x="414" y="208" text-anchor="middle" style="font-size:11px;">makePoster()</text>
+      <!-- 5 self -->
+      <path class="self" d="M492,254 H520 V274 H494" marker-end="url(#sm)"/>
+      <text class="t-label" x="528" y="250">选底图 + 拼 code=base64(JSON)</text>
+      <!-- 6 -->
+      <line class="msg" x1="492" y1="304" x2="636" y2="304" marker-end="url(#sm)"/>
+      <text class="t-label" x="566" y="296" text-anchor="middle">检查缓存 md5(...)</text>
+      <!-- 7 -->
+      <line class="msg-ret" x1="640" y1="342" x2="496" y2="342" marker-end="url(#sr)"/>
+      <text class="t-label" x="566" y="334" text-anchor="middle">命中返回 PNG / 未命中为空</text>
+      <!-- 8 self -->
+      <path class="self" d="M492,382 H520 V402 H494" marker-end="url(#sm)"/>
+      <text class="t-label" x="528" y="378">未命中：createQrcode → 合成 → 落盘</text>
+      <!-- 9 -->
+      <line class="msg" x1="492" y1="430" x2="636" y2="430" marker-end="url(#sm)"/>
+      <text class="t-label" x="566" y="422" text-anchor="middle">写 PNG（未命中时）</text>
+      <!-- 10 -->
+      <line class="msg-ret" x1="492" y1="468" x2="340" y2="468" marker-end="url(#sr)"/>
+      <text class="t-label" x="414" y="460" text-anchor="middle">返回 file_url</text>
+      <!-- 11 -->
+      <line class="msg-ret" x1="336" y1="506" x2="200" y2="506" marker-end="url(#sr)"/>
+      <text class="t-label" x="266" y="498" text-anchor="middle">返回结果</text>
+      <!-- 12 -->
+      <line class="msg-ret" x1="196" y1="544" x2="66" y2="544" marker-end="url(#sr)"/>
+      <text class="t-label" x="129" y="536" text-anchor="middle">返回 share_poster URL</text>
+
+      <!-- 分隔：扫码归因 -->
+      <line class="divider" x1="30" y1="580" x2="330" y2="580"/>
+      <line class="divider" x1="550" y1="580" x2="850" y2="580"/>
+      <text class="t-label" x="440" y="584" text-anchor="middle" style="font-size:11px;fill:#9a6b00;font-weight:700;">用户扫码 · 留资归因</text>
+
+      <!-- 13 self -->
+      <path class="self" d="M800,618 H828 V638 H802" marker-end="url(#sm)"/>
+      <text class="t-label" x="792" y="612" text-anchor="end">解码 ?code → invite_code</text>
+      <!-- 14 -->
+      <line class="msg" x1="800" y1="662" x2="200" y2="662" marker-end="url(#sm)"/>
+      <text class="t-title" x="500" y="654" text-anchor="middle" style="font-size:11px;">留资提交（带 invite_code）</text>
+      <!-- 15 -->
+      <line class="msg" x1="196" y1="700" x2="332" y2="700" marker-end="url(#sm)"/>
+      <text class="t-label" x="266" y="692" text-anchor="middle">按 invite_code 绑定分享人</text>
+      <!-- 16 self -->
+      <path class="self" d="M336,742 H364 V762 H338" marker-end="url(#sm)"/>
+      <text class="t-label" x="372" y="738">生成线索 → 积分 / 审核 / 回访</text>
+    </svg>
+    <div class="diag-legend">
+      <span>蓝色实线箭头 = 调用</span>
+      <span>绿色虚线箭头 = 返回</span>
+      <span>折返箭头 = 方法内部处理</span>
     </div>
   </div>
 
